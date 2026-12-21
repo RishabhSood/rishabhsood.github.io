@@ -1,0 +1,14 @@
+---
+import Icon from './Icon.astro';
+---
+<button id="theme" aria-label="Toggle light and dark theme" title="Toggle light and dark theme">
+  <Icon name="sun" /><Icon name="moon" />
+</button>
+<script>
+  const root = document.documentElement;
+  document.getElementById('theme').onclick = () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('encode:theme', root.dataset.theme); }
+    catch (error) { console.warn('Could not save theme', error); }
+  };
+</script>

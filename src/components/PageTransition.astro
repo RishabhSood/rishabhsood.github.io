@@ -1,0 +1,113 @@
+---
+import Wordmark from './Wordmark.astro';
+---
+<div id="page-transition" hidden aria-hidden="true">
+  <div class="signal">
+    <Wordmark />
+    <canvas width="1160" height="176"></canvas>
+  </div>
+</div>
+<style>
+  #page-transition {
+    --bg: #191917;
+    --ink: #f7f2e6;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    background: var(--bg);
+    animation: cover 130ms ease-out var(--offset) both;
+  }
+  #page-transition.arriving {
+    animation: reveal 220ms ease-in var(--hold) forwards;
+  }
+  .signal { width: min(68vw, 320px, 64svh); }
+  .signal :global(.trace) {
+    animation-duration: 1.65s;
+    animation-delay: calc(var(--offset) - 320ms + var(--i) * 32ms);
+  }
+  canvas { display: block; width: 100%; margin-top: 5%; }
+  @keyframes cover { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes reveal { from { opacity: 1; } to { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce), print {
+    #page-transition { display: none; }
+  }
+</style>
+<script is:inline>
+  (() => {
+    const splash = document.getElementById('page-transition');
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const key = 'encode:transition';
+    let frame, timeout;
+
+    function hide() {
+      splash.hidden = true;
+      cancelAnimationFrame(frame);
+      clearTimeout(timeout);
+    }
+
+    function show(start, arriving) {
+      hide();
+      if (motion.matches) return;
+      const age = Math.max(0, Date.now() - start);
+      const hold = Math.max(0, 510 - age);
+      splash.style.setProperty('--offset', `${-age}ms`);
+      splash.style.setProperty('--hold', `${hold}ms`);
+      splash.classList.toggle('arriving', arriving);
+      splash.hidden = false;
+      // A cancelled navigation must never leave the old page covered.
+      timeout = setTimeout(hide, arriving ? hold + 230 : 5000);
+      const ctx = splash.querySelector('canvas').getContext('2d');
+      if (!ctx) return;
+      ctx.setTransform(2, 0, 0, 2, 0, 88);
+      function wave() {
+        const t = (Date.now() - start) / 1000;
+        const pulse = (t / .72) % 1;
+        ctx.clearRect(0, -44, 580, 88);
+        for (let i = 0; i <= 116; i++) {
+          const x = i / 116;
+          const envelope = Math.sin(Math.PI * x);
+          const crest = Math.exp(-85 * (x - pulse) ** 2);
+          for (let j = -7; j <= 7; j++) {
+            const phase = 15 * x - 6 * t + j * .28;
+            const depth = .5 + .5 * Math.cos(phase);
+            const y = envelope * ((14 + 13 * crest) * Math.sin(phase) + 1.6 * j);
+            const marker = j === 0 && Math.abs(x - pulse) < .5 / 116;
+            ctx.fillStyle = marker || crest > .88 && j % 3 === 0 ? '#ef522f' : '#f7f2e6';
+            ctx.globalAlpha = marker ? 1 : .09 + depth * (.48 + .43 * crest);
+            ctx.beginPath();
+            ctx.arc(1 + x * 578, y, marker ? 4 : .65 + depth * .8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        frame = requestAnimationFrame(wave);
+      }
+      wave();
+    }
+
+    // Carry the animation clock across the native document swap, not a synthetic progress value.
+    try {
+      const pending = JSON.parse(sessionStorage.getItem(key));
+      sessionStorage.removeItem(key);
+      if (pending?.href === location.href && Date.now() - pending.start < 5000 &&
+          performance.getEntriesByType('navigation')[0]?.type === 'navigate') show(pending.start, true);
+    } catch (error) { console.warn('Transition state unavailable', error); }
+
+    window.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || motion.matches) return;
+      const link = event.target.closest('a[href]');
+      if (!link || link.matches('[download], .studio-link') || (link.target && link.target !== '_self')) return;
+      const url = new URL(link.href, location.href);
+      if (url.origin !== location.origin || url.pathname === location.pathname || !url.pathname.endsWith('/')) return;
+      const start = Date.now();
+      try { sessionStorage.setItem(key, JSON.stringify({ href: url.href, start })); }
+      catch (error) { console.warn('Could not continue transition across pages', error); }
+      show(start, false);
+    });
+    window.addEventListener('pagehide', hide);
+    window.addEventListener('keydown', event => { if (event.key === 'Escape') hide(); });
+    motion.addEventListener('change', hide);
+  })();
+</script>

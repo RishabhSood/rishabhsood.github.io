@@ -1,0 +1,119 @@
+---
+import Site from '../../layouts/Site.astro';
+import Icon from '../../components/Icon.astro';
+import Gallery from '../../components/Gallery.astro';
+import ChapterTree from '../../components/ChapterTree.astro';
+import { notes, connections, formatDate, folderLink, termLink } from '../../lib/library.mjs';
+import 'katex/dist/katex.min.css';
+import '../../styles/reader.css';
+
+export function getStaticPaths() {
+  return notes.map(note => ({ params: { slug: note.slug }, props: { note } }));
+}
+const { note } = Astro.props;
+const { Content, sections, title, description, date, updated } = note;
+const outline = sections.filter(s => s.id);
+const chapters = note.series || note.chapters;
+const page = note.series?.findIndex(item => item.slug === note.slug);
+const previous = note.series?.[page - 1];
+const next = note.series?.[page + 1];
+const ancestors = note.series?.filter(item => page > 0 &&
+  (!item.number || note.series[page].number.startsWith(`${item.number}.`))) ?? [];
+const connected = connections(note);
+const backlinks = connected.filter(c => c.backlink);
+const related = connected.filter(c => !c.backlink && c.shared.length).slice(0, 3);
+const terms = note.terms.filter(term => term.id in note.mentions).map(term => {
+  if (!term.from) return term;
+  const source = notes.find(other => other.slug === term.from);
+  return { ...term, href: termLink(source, term), sourceTitle: source.title };
+});
+---
+<Site title={title} description={description}>
+  <div id="progress"></div>
+  <div class:list={['wrap', 'reader', { book: chapters }]}>
+    {chapters && (
+      <aside class="rail chapter-rail">
+        <div id="chapters" role="navigation" aria-label="Chapters">
+          <div class="panel-title">Chapters <small>{note.chapterCount}</small></div>
+          <div class="panel-scroll"><ChapterTree items={note.tree} slug={note.slug} /></div>
+        </div>
+      </aside>
+    )}
+    <aside class="rail outline-rail">
+      <div class="controls">
+        {chapters ? (
+          <button data-open="chapters" aria-haspopup="dialog" aria-label="Open chapters"><Icon name="menu" /><span>Chapters</span></button>
+        ) : <a class="link" href="/notes/">← Notes</a>}
+        {note.chapters && <button id="read-all" hidden>Read all</button>}
+        <button id="bookmark" aria-pressed="false"><Icon name="bookmark" size={16} /><span>Save section</span></button>
+        <button data-open="outline" aria-haspopup="dialog" aria-label="Open page outline"><span>On this page</span><Icon name="outline" /></button>
+      </div>
+      <small role="status" id="saved-status"></small>
+      <div id="outline" role="navigation" aria-label="On this page" hidden={!outline.length}>
+        <div class="panel-title">On this page</div>
+        <div class="panel-scroll">{outline.map(s => <a class={`level-${s.depth}`} href={`#${s.id}`}>{s.title}</a>)}</div>
+      </div>
+    </aside>
+    <article class="reading">
+      <header>
+        {chapters ? (
+          <div class="breadcrumbs" role="navigation" aria-label="Breadcrumb">
+            <a href="/notes/">Notes</a>
+            {!ancestors.length && note.folder && <a href={folderLink(note.folder)}>{note.folder.split('/').at(-1)}</a>}
+            {ancestors.map(item => <a href={item.href}>{item.title}</a>)}
+            {note.chapters && <a id="book-title" href={note.href} hidden>{title}</a>}
+          </div>
+        ) : (
+          <p class="eyebrow"><a href={folderLink(note.folder)}>{note.folder.replaceAll('/', ' / ') || 'Notes'}</a> · {note.minutes} min read</p>
+        )}
+        <h1>{title}</h1>
+        <p class="row">
+          {chapters && <span id="chapter-position">{page > 0 && `Chapter ${note.series[page].number} · `}{note.minutes} min read</span>}
+          <span>{formatDate(date)}
+            {updated && new Date(updated) > date && formatDate(updated) !== formatDate(date) && ` · Updated ${formatDate(updated)}`}
+          </span>
+        </p>
+      </header>
+      <div class="prose" data-definitions={JSON.stringify(terms)}><Content /></div>
+      {page === 0 && (
+        <section class="chapter-index">
+          <h2>Chapters</h2>
+          {note.series.slice(1).map(item => (
+            <a class:list={{ nested: item.number.includes('.') }} href={item.href}><span>{item.number}</span>{item.title}</a>
+          ))}
+        </section>
+      )}
+      {chapters && (
+        <nav class="chapter-nav" aria-label="Chapter navigation" hidden={!note.series}>
+          <a rel="prev" href={previous?.href} hidden={!previous}><small>← Previous</small><span>{previous?.title}</span></a>
+          <a rel="next" href={next?.href} hidden={!next}><small>Next chapter →</small><span>{next?.title}</span></a>
+        </nav>
+      )}
+      {backlinks.length > 0 && (
+        <section>
+          <h2 class="subhead">Linked from</h2>
+          {backlinks.map(({ note: other }) => {
+            const id = other.outgoing[note.slug];
+            return <p class="related"><a class="link" href={id ? `${other.href}#${id}` : other.href}>{other.title}</a>
+              <small>{other.sections.find(s => s.id === id)?.title}</small></p>;
+          })}
+        </section>
+      )}
+      {related.length > 0 && (
+        <section>
+          <h2 class="subhead">Read across notes</h2>
+          {related.map(({ note: other, shared }) => (
+            <p class="related"><a class="link" href={termLink(other, shared[0])}>{other.title}</a>
+              <small>via {shared.slice(0, 3).map(c => c.name).join(', ')}</small></p>
+          ))}
+        </section>
+      )}
+      <div class="giscus"><button id="discussion" class="button">Load discussion on Giscus</button></div>
+    </article>
+  </div>
+  <dialog id="reader-drawer">
+    <button aria-label="Close navigation" autofocus><Icon name="close" /></button>
+  </dialog>
+  <Gallery />
+  <script src="../../scripts/reader.js"></script>
+</Site>

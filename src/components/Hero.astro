@@ -1,0 +1,62 @@
+---
+import Icon from './Icon.astro';
+import Wordmark from './Wordmark.astro';
+import { currentRole } from '../lib/work.mjs';
+---
+<section class="hero paused" aria-label="Rishabh Sood">
+  <div class="field" aria-hidden="true">
+    <canvas width="860" height="860"></canvas>
+    <svg class="guides" viewBox="0 0 1000 1000" fill="none" stroke="currentColor">
+      <path d="M500 24v250m0 455v247M20 500h226m508 0h226M61 391a450 450 0 0 0 0 218m878 0a450 450 0 0 0 0-218"/>
+      {Array.from({length: 72}, (_, i) => <path transform={`rotate(${i*5} 500 500)`} d={i%3 ? 'M500 46v5' : 'M500 41v15'}/>)}
+    </svg>
+  </div>
+  <div class="focus">
+    <h1 aria-label="encode.rs"><Wordmark /></h1>
+    <p class="signature">Rishabh Sood</p>
+    <p class="role">{currentRole}, Microsoft<br />MS in CS, Georgia Tech<br />Ex Apple, Goldman Sachs</p>
+    <div class="destinations">
+      <a class="inline" href="/notes/">Browse notes <Icon name="arrow" size={17} /></a>
+      <a class="inline" href="/experience/">Experience</a>
+    </div>
+  </div>
+</section>
+<div class="instrument wrap">
+  <span>FIG. 01 &nbsp; / &nbsp; LATENT SPACE</span>
+  <a href="#writing" class="inline">Featured writing ↓</a>
+  <button id="motion"><Icon name="pause" size={15} /><Icon name="play" size={15} /><span>Play motion</span></button>
+</div>
+<script src="../scripts/field.js"></script>
+<style>
+  .hero { position: relative; display: grid; place-items: center; isolation: isolate; min-height: max(590px, calc(100svh - var(--header) - 56px)); overflow: clip; }
+  .field { position: absolute; z-index: -1; width: min(87vw, max(600px, 100svh - 104px), 1040px); aspect-ratio: 1; top: 50%; left: 50%; transform: translate(-50%,-50%); }
+  canvas, .guides { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .guides { color: var(--muted); opacity: .38; stroke-width: 1.3; }
+  .focus { text-align: center; position: relative; padding-top: 1.5rem; }
+  h1 { width: clamp(330px, 42svh, 500px); margin: 0 auto 1.35rem; }
+  .signature { font: 450 clamp(1.55rem, 2.2vw, 2rem)/1.1 var(--display); letter-spacing: -.03em; }
+  .role { margin-top: .65rem; font-size: clamp(.91rem, 1.2vw, 1.06rem); color: var(--muted); }
+  .destinations { margin-top: 1.7rem; display: flex; gap: 1.5rem; justify-content: center; }
+  .destinations a { font-size: .93rem; font-weight: 600; }
+  .destinations a:first-child { padding: .64em 1.14em; background: var(--ink); color: var(--bg); border-radius: 4px; }
+  .destinations a:first-child:hover { background: var(--accent); }
+  .instrument { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 56px; color: var(--muted); border-top: 1px solid var(--line); font: .72rem var(--mono); letter-spacing: .04em; }
+  #motion { justify-self: end; min-height: 44px; }
+  #motion :global(svg:first-child), #motion.playing :global(svg:nth-child(2)) { display: none; }
+  #motion.playing :global(svg:first-child) { display: block; }
+  @media (max-width: 760px) {
+    .hero { min-height: calc(100svh - var(--header) - 56px); grid-template-rows: 1fr repeat(3, auto); padding: clamp(1rem, 3svh, 1.5rem) 1.25rem clamp(1.5rem, 4svh, 2rem); }
+    .field { position: relative; grid-area: 1 / 1; width: min(112%, 460px, 48svh); top: auto; left: auto; transform: none; }
+    .focus { display: contents; }
+    h1 { grid-area: 1 / 1; width: min(100%, 390px, 44svh); margin: 0; z-index: 1; }
+    h1 :global(.base) { stroke-opacity: .9; stroke-width: 1.8; }
+    .signature { grid-area: 2 / 1; margin-top: clamp(.5rem, 2svh, 1.25rem); font-size: 1.9rem; }
+    .role { grid-area: 3 / 1; margin-top: .75rem; line-height: 1.65; }
+    .destinations { grid-area: 4 / 1; width: min(100%, 360px); margin-top: clamp(1rem, 3svh, 1.5rem); gap: .75rem; }
+    .destinations a { min-height: 48px; flex: 1; font-size: .9rem; }
+    .destinations a:first-child { flex: 1.2; white-space: nowrap; }
+    .destinations a:last-child { border: 1px solid var(--line); border-radius: 4px; background: var(--bg); }
+    .instrument { display: flex; justify-content: space-between; }
+    .instrument > span { display: none; }
+  }
+</style>

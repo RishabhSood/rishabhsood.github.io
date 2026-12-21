@@ -1,0 +1,91 @@
+---
+import Icon from './Icon.astro';
+---
+<dialog id="gallery" aria-label="Image viewer">
+  <header>
+    <span aria-live="polite"></span>
+    <button type="button" id="zoom" aria-pressed="false">Zoom in</button>
+    <button type="button" aria-label="Close image viewer" autofocus><Icon name="close" /></button>
+  </header>
+  <div class="stage">
+    <button type="button" aria-label="Previous image"><Icon name="arrow" size={24} /></button>
+    <div class="viewport"><img alt="" /></div>
+    <button type="button" aria-label="Next image"><Icon name="arrow" size={24} /></button>
+  </div>
+  <p aria-live="polite"></p>
+</dialog>
+<style>
+  :global(html:has(#gallery[open])) { overflow: hidden; }
+  #gallery { inset: 0; margin: auto; width: min(1400px, 97vw); max-width: 97vw; height: 94svh; max-height: 94svh; border-radius: 10px; }
+  #gallery[open] { display: grid; grid-template-rows: auto minmax(0,1fr) auto; }
+  header, .stage { display: flex; align-items: center; }
+  header { padding: .3rem 1rem; gap: 1rem; font: .86rem var(--mono); }
+  header span { margin-right: auto; }
+  button { min-height: 44px; min-width: 44px; }
+  .stage button { width: clamp(44px, 5vw, 80px); }
+  .stage button:first-child { transform: rotate(180deg); }
+  .viewport { min-width: 0; flex: 1; height: 100%; overflow: auto; display: grid; }
+  img { margin: auto; width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; min-height: 0; min-width: 0; }
+  img[src^="data:image/svg+xml"] { background: #fffdf6; padding: 1rem; }
+  .zoomed img { width: max(160%, 960px); height: auto; cursor: zoom-out; }
+  p { line-height: 1.5; color: var(--muted); text-align: center; margin: 1rem auto; padding: 0 1rem; max-width: 82ch; max-height: 18svh; overflow: auto; }
+  @media (max-width: 620px) {
+    .stage { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; }
+    .viewport { grid-area: 1/1/2/3; width: 100%; }
+    p { font-size: .87rem; margin: .45rem auto 1rem; }
+  }
+</style>
+<script>
+  const images = [...document.querySelectorAll('.prose img')];
+  const gallery = document.querySelector('#gallery');
+  const photo = gallery.querySelector('img');
+  const [zoom, close, prev, next] = gallery.querySelectorAll('button');
+  const viewport = gallery.querySelector('.viewport');
+  let current = 0;
+  let trigger;
+  function resize(large) {
+    viewport.classList.toggle('zoomed', large);
+    zoom.setAttribute('aria-pressed', String(large));
+    zoom.textContent = large ? 'Fit image' : 'Zoom in';
+    viewport.scrollTo((viewport.scrollWidth - viewport.clientWidth) / 2, 0);
+  }
+  function show(index) {
+    current = (index + images.length) % images.length;
+    const image = images[current];
+    photo.src = image.currentSrc || image.src;
+    photo.alt = image.alt;
+    const caption = image.closest('figure')?.querySelector('figcaption')?.cloneNode(true);
+    const description = gallery.querySelector('p');
+    if (caption?.textContent.trim()) {
+      caption.querySelectorAll('button[data-term]').forEach(term => term.replaceWith(term.textContent));
+      description.replaceChildren(...caption.childNodes);
+    } else description.textContent = image.title || image.alt;
+    gallery.querySelector('header span').textContent = `${current + 1} / ${images.length}`;
+    if (!gallery.open) {
+      trigger = image;
+      gallery.showModal();
+    }
+    resize(false);
+  }
+  images.forEach((image, i) => {
+    image.tabIndex = 0;
+    image.setAttribute('role', 'button');
+    image.setAttribute('aria-haspopup', 'dialog');
+    image.setAttribute('aria-label', `Enlarge image ${i + 1}: ${image.alt}`);
+    image.onclick = event => { event.preventDefault(); show(i); };
+    image.onkeydown = event => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); show(i); }
+    };
+  });
+  prev.hidden = next.hidden = images.length < 2;
+  prev.onclick = () => show(current - 1);
+  next.onclick = () => show(current + 1);
+  close.onclick = () => gallery.close();
+  gallery.onclose = () => trigger?.focus({ preventScroll: true });
+  zoom.onclick = photo.onclick = () => resize(!viewport.classList.contains('zoomed'));
+  gallery.onkeydown = event => {
+    if (event.key === 'Escape') { event.preventDefault(); gallery.close(); }
+    if (event.key === 'ArrowLeft') { event.preventDefault(); prev.click(); }
+    if (event.key === 'ArrowRight') { event.preventDefault(); next.click(); }
+  };
+</script>

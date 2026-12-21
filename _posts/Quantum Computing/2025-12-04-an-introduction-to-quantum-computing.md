@@ -6,11 +6,28 @@ tags: [quantum_computing, introduction]     # TAG names should always be lowerca
 math: true
 toc: true
 mermaid: true
-description: An undergraduate introduction to quantum computing with detailed explanation on fundamental concepts building towards a basic understanding of Quantum Mechanics. 
+description: An undergraduate introduction to quantum computing, from complex vector spaces to quantum algorithms and cryptography.
 ---
 
-## Notes
-As I took these notes many years back, i won't be able to integrate the notes as blog posts on this platform (due to the sheer load of pages). Here are my Notion Notes:
-<iframe src="https://v2-embednotion.com/45057f2ec2314082abc7406988d9e093" style="width: 100%; height: 500px; border: 2px solid #ccc; border-radius: 10px; padding: none;" title="Quantum Computing Undegraduate Notes"></iframe>
+```import-definitions
+from: glossary
+terms:
+  - density-operator
+  - entanglement
+  - measurement
+  - phase-estimation
+  - qft
+  - quantum-computing
+  - quantum-cryptography
+  - quantum-gate
+  - quantum-state
+  - qubit
+  - teleportation
+  - tensor-product
+```
 
-[Direct Link](https://www.notion.so/soodr/Quantum-Computing-45057f2ec2314082abc7406988d9e093?source=copy_link)
+## Notes
+
+These are my undergraduate notes on quantum computing. We start with a single qubit and the linear algebra behind its quantum state. Tensor products let us describe several qubits together, and density operators let us describe what we know about a system even when its state is uncertain.
+
+From there, we look at measurement, entanglement and quantum gates before building up to the quantum Fourier transform, phase estimation, quantum cryptography and teleportation.

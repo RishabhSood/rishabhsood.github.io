@@ -1,0 +1,146 @@
+---
+import Site from '../../layouts/Site.astro';
+import Icon from '../../components/Icon.astro';
+import NoteList from '../../components/NoteList.astro';
+import { listings, key, label } from '../../lib/library.mjs';
+export function getStaticPaths() {
+  return ['tags', 'categories'].flatMap(taxonomy => {
+    const names = [...new Set(listings.flatMap(n => n[taxonomy]))].sort((a, b) => a.localeCompare(b));
+    const groups = names.map(name => ({
+      name: label(name), slug: key(name), href: `/${taxonomy}/${key(name)}/`,
+      entries: listings.filter(note => note[taxonomy].includes(name))
+    }));
+    return [
+      { params: { taxonomy, item: undefined }, props: { groups } },
+      ...groups.map(group => ({ params: { taxonomy, item: group.slug }, props: { groups, group } }))
+    ];
+  });
+}
+const { taxonomy } = Astro.params;
+const { groups, group } = Astro.props;
+const tags = taxonomy === 'tags';
+const archive = tags ? 'Tags' : 'Categories';
+const title = group?.name ?? archive;
+const noteCount = entries => `${entries.length} ${entries.length === 1 ? 'note' : 'notes'}`;
+---
+<Site title={title} description={group ? `${noteCount(group.entries)} in ${title}.` : `Browse notes and collections by ${tags ? 'tag' : 'category'}.`}>
+  <section class="page">
+    <div class="eyebrow">
+      <a href="/notes/">Notes</a> / {group ? <a href={`/${taxonomy}/`}>{archive}</a> : 'Explore'}
+    </div>
+    <h1>{group && tags && <span>#</span>}{title}</h1>
+    {group ? (
+      <div class="archive">
+        <nav aria-label={archive}>
+          <a class="all" href={`/${taxonomy}/`}>All {taxonomy} <Icon name="arrow" size={16} /></a>
+          {groups.map(item => (
+            <a href={item.href} aria-current={item.slug === group.slug ? 'page' : undefined}>
+              {tags ? <span>#</span> : <Icon name="folder" size={16} />}
+              {item.name}<small>{item.entries.length}</small>
+            </a>
+          ))}
+        </nav>
+        <NoteList entries={group.entries} />
+      </div>
+    ) : (
+      <>
+        <div class="row summary">
+          <p>{groups.length} {groups.length === 1 ? (tags ? 'tag' : 'category') : taxonomy} across {noteCount(listings)}</p>
+          <a class="inline link" href={tags ? '/categories/' : '/tags/'}>
+            Browse {tags ? 'categories' : 'tags'} <Icon name="arrow" size={16} />
+          </a>
+        </div>
+        {tags ? (
+          <div class="tags">
+            <div class="row tools">
+              <input id="tag-query" type="search" placeholder="Find a tag…" aria-label="Find a tag" />
+              <select id="tag-order" aria-label="Sort tags">
+                <option value="name">Alphabetical</option>
+                <option value="count">Most notes</option>
+              </select>
+            </div>
+            <p id="tag-empty" role="status" hidden>No matching tags. Try another search.</p>
+            <div id="tag-list">
+              {groups.map(({ name, entries, href }) => (
+                <a href={href} data-name={name} data-count={entries.length}>
+                  <strong><span>#</span>{name}</strong>
+                  <small>{noteCount(entries)}</small>
+                  <Icon name="arrow" size={17} />
+                </a>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div class="categories">
+            {groups.map(({ name, entries, href }) => (
+              <section>
+                <h2>
+                  <a href={href}>
+                    <span class="eyebrow"><Icon name="folder" /> {noteCount(entries)} <Icon name="arrow" /></span>
+                    {name}
+                  </a>
+                </h2>
+                {entries.slice(0, 3).map(note => <a href={note.href}>{note.title}</a>)}
+                {entries.length > 3 && <a class="link" href={href}>View all {noteCount(entries)} →</a>}
+              </section>
+            ))}
+          </div>
+        )}
+      </>
+    )}
+  </section>
+</Site>
+<style>
+  h1, h2, a { overflow-wrap: anywhere; }
+  h1 span, strong span { color: var(--accent); margin-right: .15em; }
+  .summary { justify-content: space-between; margin: 1.2rem 0 2rem; }
+  .categories, #tag-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .categories { gap: 1.1rem; }
+  .categories section { padding: 1.4rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+  .categories section:has(a:hover, a:focus-visible) { border-color: var(--accent); }
+  h2 { font: 520 clamp(1.7rem, 3vw, 2.1rem)/1.1 var(--display); margin-bottom: .8rem; }
+  h2 a { display: block; }
+  h2 span { display: flex; align-items: center; gap: .6rem; margin-bottom: 1.1rem; }
+  h2 :global(svg:last-child) { margin-left: auto; }
+  .categories section > a { display: block; padding: .6rem 0; border-top: 1px solid var(--line); font-size: .91rem; }
+  .categories section > a:last-child { padding-bottom: 0; }
+  .categories section > a:not(:hover, .link) { color: var(--muted); }
+  .tools { margin-bottom: 1rem; }
+  .tools input { flex: 1 1 14rem; }
+  .tools select { flex: 1 0 auto; }
+  #tag-list { column-gap: 3rem; }
+  #tag-list a { display: grid; align-items: center; grid-template-columns: 1fr auto auto; gap: 1rem; padding: 1.1rem .15rem; border-top: 1px solid var(--line); }
+  strong { font-size: 1.05rem; font-weight: 600; }
+  small { font: .79rem var(--mono); white-space: nowrap; text-align: right; }
+  .archive { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 3rem; margin-top: 2rem; }
+  nav { display: grid; align-self: start; gap: .15rem; }
+  nav a { display: flex; align-items: center; gap: .55rem; padding: .55rem; border-radius: 6px; }
+  nav small, nav :global(svg:last-child) { margin-left: auto; }
+  nav .all { margin-bottom: .5rem; font-weight: 600; }
+  nav [aria-current] { background: var(--wash); }
+  @media (max-width: 780px) {
+    .archive, .categories, #tag-list { grid-template-columns: minmax(0, 1fr); }
+    nav { order: 1; }
+    .categories section { padding: 1.15rem; }
+    #tag-list a { gap: .6rem; }
+  }
+</style>
+<script>
+  const query = document.querySelector('#tag-query');
+  if (query) {
+    const order = document.querySelector('#tag-order');
+    const list = document.querySelector('#tag-list');
+    const tags = [...list.children];
+    function filter() {
+      const search = query.value.trim().toLowerCase().replace(/^#/, '').replace(/[_-]/g, ' ');
+      for (const tag of tags) tag.hidden = !tag.dataset.name.toLowerCase().replace(/-/g, ' ').includes(search);
+      document.querySelector('#tag-empty').hidden = tags.some(tag => !tag.hidden);
+    }
+    function sort() {
+      list.append(...(order.value === 'count' ? tags.toSorted((a, b) => b.dataset.count - a.dataset.count) : tags));
+    }
+    query.oninput = filter;
+    order.onchange = sort;
+    window.addEventListener('pageshow', () => { sort(); filter(); });
+  }
+</script>

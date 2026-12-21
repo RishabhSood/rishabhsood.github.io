@@ -1,0 +1,32 @@
+---
+import Site from '../layouts/Site.astro';
+import Hero from '../components/Hero.astro';
+import { notes, formatDate } from '../lib/library.mjs';
+import { currentRole } from '../lib/work.mjs';
+import Icon from '../components/Icon.astro';
+const featured = notes.filter(note => note.featured);
+---
+<Site title={`Rishabh Sood — ${currentRole}`} home>
+  <Hero />
+  <section id="writing" class="page">
+    <p class="eyebrow">Rishabh’s latent space log</p>
+    <div class="subhead">
+      <h2 class="display">Featured writing</h2>
+      <a class="link" href="/notes/">All notes →</a>
+    </div>
+    {featured.map((note, i) => (
+      <a class="feature" href={note.href}>
+        <span class="eyebrow">{String(i+1).padStart(2, '0')}</span>
+        <div><h3>{note.title}</h3><p class="muted">{note.featured}</p></div>
+        <time>{formatDate(note.date)}</time><Icon name="arrow" />
+      </a>
+    ))}
+  </section>
+</Site>
+<style>
+  .subhead { margin-top: 0; }
+  .feature { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 2rem; padding: 2rem 0; border-top: 1px solid var(--line); }
+  .feature h3 { margin-bottom: .5rem; font-size: clamp(1.3rem, 3vw, 1.8rem); }
+  time { font: .77rem var(--mono); color: var(--muted); }
+  @media (max-width: 710px) { .feature { grid-template-columns: 1fr auto; gap: .5rem; } .feature span,time { display: none; } }
+</style>

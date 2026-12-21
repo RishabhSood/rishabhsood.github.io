@@ -1,0 +1,76 @@
+---
+import '@fontsource-variable/dm-sans';
+import '@fontsource-variable/newsreader';
+import '../styles/site.css';
+import Icon from '../components/Icon.astro';
+import PageTransition from '../components/PageTransition.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import { currentRole } from '../lib/work.mjs';
+
+const { title, description = `Rishabh Sood, ${currentRole} at Microsoft. Technical writing on learning algorithms, mathematics and computer systems.`, home = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const pages = ['Notes', 'Experience'];
+---
+<!doctype html>
+<html lang="en" data-theme={home ? 'dark' : 'light'}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · encode.rs</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL('/assets/img/avatar.png', Astro.site)} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/mark.svg" />
+    <link rel="alternate" type="application/rss+xml" title="encode.rs" href="/feed.xml" />
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem('encode:theme');
+        if (theme) document.documentElement.dataset.theme = theme;
+      } catch (error) { console.warn('Theme storage unavailable', error); }
+    </script>
+  </head>
+  <body class:list={{ home }}>
+    <PageTransition />
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="masthead">
+      <div class="wrap bar">
+        <a href="/" class="brand"><img src="/mark.svg" width="34" height="34" alt="" />encode.rs</a>
+        <nav id="navigation" aria-label="Main">
+          {pages.map(page => {
+            const href = `/${page.toLowerCase()}/`;
+            const active = Astro.url.pathname.startsWith(href) || (page === 'Notes' && Astro.url.pathname.startsWith('/posts/'));
+            return <a href={href} aria-current={active ? 'page' : undefined}>{page}</a>;
+          })}
+          <a href="/resume/" aria-current={Astro.url.pathname === '/resume/' ? 'page' : undefined}>Résumé</a>
+        </nav>
+        <div class="actions">
+          {import.meta.env.DEV && <a class="studio-link" href="/studio/">Studio</a>}
+          <button id="open-search" aria-label="Search site"><Icon name="search" /><span>Search</span><kbd>⌘ K</kbd></button>
+          <ThemeToggle />
+          <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><Icon name="menu" /></button>
+        </div>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="wrap bottom">
+      <span>© {new Date().getFullYear()} Rishabh Sood</span>
+      <a href="mailto:sood.rishabh@hotmail.com">Email</a>
+      <a href="https://github.com/RishabhSood">GitHub</a>
+      <a href="https://www.linkedin.com/in/rishabhsood2/">LinkedIn</a>
+      <a href="https://x.com/ArcticRanger02">X</a>
+      <a href="/feed.xml">RSS</a>
+    </footer>
+    <dialog id="search" aria-label="Search notes, terms and experience">
+      <div class="search-bar">
+        <Icon name="search" />
+        <input type="search" placeholder="Search sections, concepts, work…" aria-label="Search site" autofocus />
+        <button aria-label="Close search"><Icon name="close" /></button>
+      </div>
+      <div id="results" aria-live="polite"></div>
+    </dialog>
+    <script src="../scripts/site.js"></script>
+  </body>
+</html>

@@ -1,0 +1,66 @@
+---
+import Site from '../../layouts/Site.astro';
+import NotesTabs from '../../components/NotesTabs.astro';
+import { glossary, notes } from '../../lib/library.mjs';
+---
+<Site title="Definitions" description="Explore technical terms, abbreviations and the notes that use them.">
+  <section class="page">
+    <p class="eyebrow">Notes & essays</p>
+    <h1>Definitions</h1>
+    <p class="lede">Look up a concept, then follow it into the notes that use it.</p>
+    <NotesTabs />
+    <div class="filters">
+      <input id="term-query" type="search" placeholder="Search terms, acronyms or meanings…" aria-label="Search definitions" />
+      <select id="term-note" aria-label="Filter definitions by note">
+        <option value="">All notes</option>
+        {notes.map(note => <option value={note.slug}>{note.title}</option>)}
+      </select>
+    </div>
+    <p id="term-count" role="status">{glossary.length} definitions</p>
+    <div id="terms">
+      {glossary.map(({ id, term, references }) => (
+        <article id={id} data-aliases={term.aliases.join(' ')}>
+          <h2><a href={`#${id}`}>{term.name}</a>
+            {term.expansion && <span>{term.expansion}</span>}
+          </h2>
+          <p>{term.meaning}</p>
+          <div class="row">
+            {references.map(ref => <a class="link" href={ref.href} data-source={ref.slug}>{ref.title} ↗</a>)}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</Site>
+<style>
+  .filters { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
+  .filters input[type=search] { flex: 2 1 18rem; }
+  select { flex: 1 1 12rem; max-width: 100%; }
+  #term-count { color: var(--muted); margin: 1.2rem 0; font: .8rem var(--mono); }
+  article { padding: 1.4rem .25rem; border-top: 1px solid var(--line); }
+  article:target { background: var(--wash); }
+  h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1rem; font: 530 1.8rem/1.2 var(--display); }
+  h2 span { font-size: 1.2rem; color: var(--muted); }
+  p { max-width: 74ch; margin: .65rem 0; }
+  .row { gap: .35rem 1.25rem; font-size: .87rem; }
+</style>
+<script>
+  const query = document.querySelector('#term-query');
+  const note = document.querySelector('#term-note');
+  const entries = [...document.querySelectorAll('#terms article')].map(el => ({
+    el, text: `${el.dataset.aliases} ${el.querySelector('p').textContent}`.toLowerCase(),
+    notes: [...el.querySelectorAll('[data-source]')].map(a => a.dataset.source)
+  }));
+  function filter() {
+    const search = query.value.trim().toLowerCase();
+    let count = 0;
+    for (const entry of entries) {
+      entry.el.hidden = !entry.text.includes(search) || !!note.value && !entry.notes.includes(note.value);
+      if (!entry.el.hidden) count++;
+    }
+    document.querySelector('#term-count').textContent = count
+      ? `${count} definition${count === 1 ? '' : 's'}` : 'No matching definitions. Try another term or clear a filter.';
+  }
+  query.oninput = note.onchange = filter;
+  window.addEventListener('pageshow', filter);
+</script>

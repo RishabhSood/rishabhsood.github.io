@@ -1,0 +1,25 @@
+---
+import Icon from './Icon.astro';
+const { items, slug } = Astro.props;
+---
+<ul>
+  {items.map(item => (
+    <li>
+      {item.href && (
+        <a href={item.href} data-start={item.start} data-heading={item.id}
+          aria-current={item.slug === slug ? 'page' : undefined}>
+          {item.number && <span>{item.number}</span>}{item.title}
+        </a>
+      )}
+      {item.children?.length > 0 && (
+        <>
+          <button aria-expanded="true" aria-label={item.href ? `Subchapters of ${item.title}` : undefined}
+            data-group={!item.href ? item.id : undefined}>
+            {!item.href && item.title}<Icon name="chevron" size={16} />
+          </button>
+          <Astro.self items={item.children} slug={slug} />
+        </>
+      )}
+    </li>
+  ))}
+</ul>

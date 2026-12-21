@@ -1,0 +1,125 @@
+---
+import { roots as notes, connections, termLink } from '../lib/library.mjs';
+const nodes = notes.map((note, index) => {
+  const angle = 2 * Math.PI * index / notes.length - Math.PI / 2;
+  return {
+    note, index, x: 50 + 37 * Math.cos(angle), y: 50 + 38 * Math.sin(angle),
+    links: connections(note).filter(link => !link.note.parent)
+  };
+});
+const edges = nodes.flatMap(from => from.links.map(link => ({
+  from, to: nodes.find(n => n.note === link.note), direct: link.backlink || link.linksTo, shared: link.shared.length > 0
+}))).filter(({ from, to }) => from.index < to.index);
+const initial = nodes.toSorted((a,b) => b.links.length - a.links.length)[0];
+---
+<details class="map" open data-view="all">
+  <summary>Note map <small>Explore connections</small></summary>
+  <select aria-label="Connections to show">
+    <option value="all">All connections</option>
+    <option value="direct">Note links</option>
+    <option value="shared">Shared definitions</option>
+  </select>
+  <div class="map-body">
+    <div class="diagram" role="group" aria-label="Choose a note to explore">
+      <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
+        {edges.map(({ from, to, direct, shared }) => (
+          <line data-nodes={`${from.index} ${to.index}`} class:list={{ direct, shared, lit: from === initial || to === initial }}
+            x1={from.x} y1={from.y} x2={to.x} y2={to.y} />
+        ))}
+      </svg>
+      {nodes.map(({ note, x, y, index }) => (
+        <button style={`left:${x}%; top:${y}%`} data-index={index} title={note.title}
+          aria-label={note.title} aria-pressed={index === initial.index ? 'true' : 'false'}>
+          {String(index + 1).padStart(2, '0')}
+        </button>
+      ))}
+    </div>
+    <div class="details" aria-live="polite">
+      {nodes.map(({ index, note, links }) => (
+        <section data-panel={index} hidden={index !== initial.index}>
+          <header>
+            <span class="eyebrow">Note {String(index + 1).padStart(2, '0')}</span>
+            <h2><a href={note.href}>{note.title} →</a></h2>
+          </header>
+          {links.map(({ note: other, linksTo, backlink, shared }) => (
+            <div class:list={['connection', { direct: linksTo || backlink, shared: shared.length > 0 }]}>
+              <div class="destination">
+                <a href={other.href}>{String(notes.indexOf(other)+1).padStart(2, '0')} / {other.title}</a>
+                {(linksTo || backlink) && <small>{linksTo && backlink ? 'Linked both ways' : linksTo ? 'Links to' : 'Linked from'}</small>}
+              </div>
+              {shared.length > 0 && (
+                <div class="terms">
+                  <span>Shared</span>
+                  {shared.map(term => <a href={termLink(other, term)} title={term.meaning}>{term.name}</a>)}
+                </div>
+              )}
+            </div>
+          ))}
+          <p class="muted">No matching connections for this note.</p>
+        </section>
+      ))}
+    </div>
+  </div>
+  <small class="legend">Solid lines are note links. Dotted lines show shared definitions. Choose a term to see it in the other note.</small>
+</details>
+<script>
+  const map = document.querySelector('.map');
+  const filter = map.querySelector('select');
+  const details = map.querySelector('.details');
+  filter.onchange = () => {
+    map.dataset.view = filter.value;
+    details.scrollTop = 0;
+  };
+  for (const node of map.querySelectorAll('[data-index]')) {
+    node.onclick = () => {
+      const index = node.dataset.index;
+      for (const button of map.querySelectorAll('[data-index]')) button.setAttribute('aria-pressed', String(button === node));
+      for (const line of map.querySelectorAll('line')) line.classList.toggle('lit', line.dataset.nodes.split(' ').includes(index));
+      for (const panel of map.querySelectorAll('[data-panel]')) panel.hidden = panel.dataset.panel !== index;
+      details.scrollTop = 0;
+    };
+  }
+</script>
+<style>
+  .map { position: relative; margin: 1rem 0 2rem; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); }
+  summary { cursor: pointer; padding: 1.2rem 1.4rem; font-weight: 650; }
+  summary small { font-weight: 400; margin-left: .7rem; }
+  select { position: absolute; top: .8rem; right: 1.4rem; padding: .46rem .75rem; font-size: .85rem; }
+  .map-body { display: grid; grid-template-columns: minmax(250px, 40%) minmax(0, 1fr); gap: 1.7rem; align-items: center; padding: .5rem 1.25rem 0 1.4rem; }
+  .diagram { height: 300px; position: relative; background: radial-gradient(var(--line) 1px,transparent 1px) center / 16px 16px; }
+  svg { width: 100%; height: 100%; }
+  line { stroke: var(--muted); stroke-dasharray: 2 5; opacity: .25; vector-effect: non-scaling-stroke; }
+  .map:not([data-view=shared]) line.direct { stroke-dasharray: none; stroke-width: 1.5; }
+  line.lit { stroke: var(--accent); opacity: 1; }
+  [data-view=shared] :is(line,.connection):not(.shared),
+  [data-view=direct] :is(line,.connection):not(.direct),
+  [data-view=shared] .destination small, [data-view=direct] .terms,
+  [data-view=all] section:has(.connection) p,
+  [data-view=shared] section:has(.shared) p,
+  [data-view=direct] section:has(.direct) p { display: none; }
+  button { position: absolute; transform: translate(-50%, -50%); border: 1px solid var(--muted); background: var(--surface); font: .8rem var(--mono); width: 38px; aspect-ratio: 1; border-radius: 50%; }
+  button:hover, button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--bg); box-shadow: 0 0 0 6px var(--wash); }
+  .details { max-height: 300px; overflow: auto; scrollbar-gutter: stable; padding: 0 1.05rem .45rem .3rem; scroll-padding-top: 5rem; }
+  header { position: sticky; top: 0; padding: .15rem 0 .8rem; background: var(--surface); border-bottom: 1px solid var(--line); }
+  h2 { font-size: 1.35rem; margin: .4rem 0 0; }
+  .connection { font-size: .9rem; padding: .75rem 0; }
+  .connection + .connection { border-top: 1px solid var(--line); }
+  .destination, .terms { display: flex; align-items: baseline; flex-wrap: wrap; gap: .15rem .65rem; }
+  .destination a { font-weight: 550; flex: 1 1 13rem; }
+  .destination small { margin-left: auto; }
+  .terms { margin-top: .24rem; font-size: .82rem; color: var(--muted); }
+  .terms span { font: .68rem var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+  .terms a { text-decoration: underline dotted; text-underline-offset: .22rem; }
+  .details p { padding-top: 1rem; font-size: .9rem; }
+  .legend { display: block; padding: .9rem 1.4rem; font-size: .78rem; }
+  @media (max-width: 690px) {
+    .map-body { grid-template-columns: minmax(0,1fr); gap: .6rem; }
+    .diagram { height: 210px; }
+  }
+  @media (max-width: 500px) {
+    summary small { display: none; }
+    select { right: .8rem; max-width: 53%; font-size: .8rem; }
+    .map-body { padding-inline: .9rem; }
+    .details { padding-right: .7rem; }
+  }
+</style>

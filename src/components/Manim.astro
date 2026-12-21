@@ -1,0 +1,12 @@
+---
+import { existsSync } from 'node:fs';
+const { scene, caption } = Astro.props;
+const src = `/assets/scenes/${scene}.mp4`;
+if (!/^\w+$/.test(scene) || !caption || !existsSync(`.${src}`)) {
+  throw new Error(`Manim: supply a caption and render ${scene} before building.`);
+}
+---
+<figure>
+  <video controls playsinline preload="metadata" aria-label={caption} src={src}></video>
+  <figcaption>{caption} <a href={src}>Open video</a></figcaption>
+</figure>

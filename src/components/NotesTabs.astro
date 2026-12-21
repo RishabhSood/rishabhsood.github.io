@@ -1,0 +1,11 @@
+---
+const tabs = [['Library', '/notes/'], ['Definitions', '/notes/definitions/']];
+---
+<nav aria-label="Notes">
+  {tabs.map(([title, href]) => <a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>{title}</a>)}
+</nav>
+<style>
+  nav { border-bottom: 1px solid var(--line); margin-bottom: 1.65rem; gap: 1.7rem; }
+  a { font-weight: 610; padding: .7rem 0; border-bottom: 2px solid transparent; }
+  a[aria-current] { border-color: var(--accent); }
+</style>

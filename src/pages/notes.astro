@@ -1,0 +1,111 @@
+---
+import Site from '../layouts/Site.astro';
+import NoteList from '../components/NoteList.astro';
+import NoteMap from '../components/NoteMap.astro';
+import Folders from '../components/Folders.astro';
+import NotesTabs from '../components/NotesTabs.astro';
+import { listings, label } from '../lib/library.mjs';
+const tags = [...new Set(listings.flatMap(note => note.tags))].sort();
+---
+<Site title="Notes">
+  <section class="page">
+    <p class="eyebrow">Rishabh’s latent space log</p>
+    <h1>Notes & essays</h1>
+    <p class="lede">Lecture notes, mathematical derivations and experiments in machine learning and computer systems.</p>
+    <NotesTabs />
+    <aside hidden id="saved">
+      <h2>Bookmarked sections</h2>
+      <div></div>
+    </aside>
+    <NoteMap />
+    <div id="library">
+      <section class="folders">
+        <h2 class="eyebrow">Folders</h2>
+        <Folders entries={listings} />
+      </section>
+      <section>
+        <div class="row filters">
+          <select id="topic" aria-label="Filter notes by topic">
+            <option value="">All topics</option>
+            {tags.map(tag => <option value={tag}>{label(tag)}</option>)}
+          </select>
+          <a href="/categories/">Categories</a>
+          <a href="/tags/">Tags</a>
+          <a href="/feed.xml">RSS ↗</a>
+        </div>
+        <p hidden id="empty" role="status">No notes with this topic in this folder.</p>
+        <NoteList entries={listings} />
+      </section>
+    </div>
+  </section>
+</Site>
+<style>
+  .filters { margin-bottom: 1rem; }
+  #library { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 3rem; }
+  .folders { align-self: start; position: sticky; top: calc(var(--header) + 1rem); }
+  .folders h2 { padding: .8rem .55rem; }
+  @media (max-width: 780px) { #library { grid-template-columns: 1fr; gap: 1.5rem; } .folders { position: static; } }
+  select { margin-right: auto; }
+  aside { margin-bottom: 2rem; border-left: 3px solid var(--accent); padding: 1.4rem; background: var(--wash); }
+  aside h2 { font-size: 1.1rem; margin-bottom: .6rem; }
+  aside div { display: grid; gap: .4rem; }
+</style>
+<script>
+  import { loadReading } from '../lib/reading.js';
+  const topic = document.querySelector('#topic');
+  const items = document.querySelectorAll('[data-note]');
+  const saved = document.querySelector('#saved');
+  const folders = document.querySelectorAll('[data-folder-link]');
+  function filter() {
+    const folder = new URLSearchParams(location.search).get('folder') || '';
+    for (const a of folders) {
+      if (a.dataset.folderLink === folder) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    }
+    for (const item of items) {
+      const inFolder = !folder || item.dataset.folder === folder || item.dataset.folder.startsWith(`${folder}/`);
+      item.hidden = !inFolder || !!topic.value && !item.dataset.tags.split(' ').includes(topic.value);
+    }
+    document.querySelector('#empty').hidden = !!document.querySelector('[data-note]:not([hidden])');
+  }
+  for (const a of folders) a.onclick = event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    window.history.pushState(null, '', a.href);
+    filter();
+  };
+  window.addEventListener('popstate', filter);
+  topic.onchange = filter;
+  function refresh() {
+    const history = loadReading();
+    saved.querySelector('div').replaceChildren();
+    saved.hidden = true;
+    for (const item of items) {
+      const pages = item.dataset.series ? JSON.parse(item.dataset.series)
+        : [{ href: item.dataset.note, title: item.querySelector('h2').textContent }];
+      const resume = item.querySelector('.resume');
+      resume.hidden = true;
+      let latest = -1;
+      for (const page of pages) {
+        const { position, bookmarks = [] } = history[page.href] || {};
+        if (position && (position.readAt ?? 0) > latest) {
+          latest = position.readAt ?? 0;
+          resume.href = page.href + '#' + position.id;
+          const chapter = page.href === item.dataset.note ? '' : `${page.title} · `;
+          resume.textContent = `Continue: ${chapter}${position.title} →`;
+          resume.hidden = false;
+        }
+        for (const mark of bookmarks) {
+          const a = document.createElement('a');
+          a.href = page.href + '#' + mark.id;
+          a.textContent = page.title + ' · ' + mark.title;
+          saved.querySelector('div').append(a);
+          saved.hidden = false;
+        }
+      }
+    }
+    filter();
+  }
+  window.addEventListener('pageshow', refresh);
+  refresh();
+</script>

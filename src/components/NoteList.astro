@@ -1,0 +1,30 @@
+---
+import { formatDate, key, label } from '../lib/library.mjs';
+const { entries } = Astro.props;
+---
+<div class="notes">
+  {entries.map(note => (
+    <article data-note={note.href} data-folder={note.folder} data-tags={note.tags.join(' ')}
+      data-series={Astro.url.pathname === '/notes/' && note.series ? JSON.stringify(note.series) : undefined}>
+      <a href={note.href}>
+        <span class="eyebrow">{note.categories[0]} / {note.minutes} min{note.chapterCount &&
+          ` / ${note.chapterCount} ${note.chapterCount === 1 ? 'chapter' : 'chapters'}`}</span>
+        <h2>{note.title}</h2>
+        <p class="muted">{note.description}</p>
+      </a>
+      <div class="row">
+        <time>{formatDate(note.date)}</time>
+        {note.tags.map(tag => <a href={`/tags/${key(tag)}/`}>#{label(tag)}</a>)}
+      </div>
+      <a class="link resume" hidden></a>
+    </article>
+  ))}
+</div>
+<style>
+  article { border-top: 1px solid var(--line); padding: 1.75rem 0; }
+  h2 { font-size: clamp(1.4rem, 3.5vw, 2.1rem); margin-block: .6rem; }
+  p { max-width: 80ch; }
+  .row { font-size: .81rem; gap: .8rem; margin-top: .8rem; }
+  time { margin-right: auto; }
+  .resume { display: inline-block; margin-top: .8rem; font-size: .9rem; }
+</style>

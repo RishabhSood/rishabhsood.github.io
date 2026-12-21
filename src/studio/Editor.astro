@@ -1,0 +1,371 @@
+---
+import '@fontsource-variable/dm-sans';
+import '@fontsource-variable/newsreader';
+import 'katex/dist/katex.min.css';
+import '../styles/site.css';
+import './studio.css';
+import Icon from '../components/Icon.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+---
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Writing studio · encode.rs</title>
+    <link rel="icon" href="/mark.svg" />
+    <script is:inline>
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('encode:theme') || 'light';
+      } catch (error) { console.warn('Theme storage unavailable', error); }
+    </script>
+  </head>
+  <body class="starting">
+    <header class="topbar">
+      <a href="/" class="brand" aria-label="Back to encode.rs"><img src="/mark.svg" width="28" height="28" alt="" />Studio</a>
+      <span class="eyebrow">Local</span>
+      <button id="new">New</button>
+      <button id="open">Open file</button>
+      <input type="file" id="upload" accept=".md,.mdx" hidden />
+      <div id="path" title="Current note"></div>
+      <button id="save-as">Save as</button>
+      <button id="save" title="Ctrl / Cmd + S">Save</button>
+      <ThemeToggle />
+      <button id="settings" title="Studio settings" aria-label="Studio settings"><Icon name="settings" /></button>
+    </header>
+    <div class="tools">
+      <button id="sidebar" aria-expanded="true" aria-controls="explorer" title="Files and headings"><Icon name="folder" />Browse</button>
+      <div class="toolbar" aria-label="Markdown tools" role="toolbar">
+        <button id="undo" title="Undo" aria-label="Undo"><Icon name="undo" size={17} /></button>
+        <button id="redo" title="Redo" aria-label="Redo"><Icon name="redo" size={17} /></button>
+        <button id="find" title="Find and replace"><Icon name="search" size={15} />Find</button>
+        <i></i>
+        <select id="heading" aria-label="Heading level">
+          <option value="">Heading</option>
+          {[1, 2, 3, 4, 5, 6].map(level => <option value={level}>H{level}</option>)}
+          <option value="0">Paragraph</option>
+        </select>
+        <button data-tool="bold" title="Bold"><strong>B</strong></button>
+        <button data-tool="italic" title="Italic"><em>I</em></button>
+        <button data-tool="link">Link</button>
+        <button id="wiki" title="Link to a note or section">Link note</button>
+        <button data-tool="math" title="Inline LaTeX">$x$</button>
+        <button data-tool="display">Equation</button>
+        <button data-tool="code">Code</button>
+        <select id="quiz" aria-label="Insert quiz">
+          <option value="">Quiz</option>
+          <option value="single">Single select</option>
+          <option value="multi">Multi select</option>
+          <option value="numeric">Numeric</option>
+          <option value="keyword">Keyword</option>
+        </select>
+        <select id="definitions" aria-label="Definitions">
+          <option value="">Definitions</option>
+          <option value="definition">Define term</option>
+          <option value="import-definitions">Import from note</option>
+          <option value="glossary">Import shared</option>
+        </select>
+        <i></i>
+        <button id="table">Table</button>
+        <button id="image">Image</button>
+        <select id="mermaid" aria-label="Insert Mermaid">
+          <option value="">Mermaid</option>
+          <option value="flow">Flowchart</option>
+          <option value="sequence">Sequence</option>
+          <option value="state">State</option>
+        </select>
+        <button id="tikz" title="Insert a live LaTeX diagram">TikZ</button>
+        <button id="draw">Excalidraw</button>
+      </div>
+      <select id="mode" aria-label="Workspace view">
+        <option value="split">Split</option>
+        <option value="source">Source</option>
+        <option value="preview">Preview</option>
+      </select>
+      <button id="latex" aria-expanded="false" aria-controls="reference" title="Search LaTeX commands"><Icon name="search" size={15} />LaTeX</button>
+      <button id="assist" aria-expanded="false" aria-controls="assistant" title="Writing assistant (Ctrl / Cmd + K)">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 4h16v13H9l-5 4zM8 9h8m-8 4h5"/></svg>
+        Assist
+      </button>
+    </div>
+    <div id="desk">
+      <main id="start">
+        <p class="eyebrow">Writing studio</p>
+        <h1>Work on a note</h1>
+        <div class="start-actions">
+          <button id="start-new">
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>
+            Start a new note
+          </button>
+          <button id="start-edit"><Icon name="folder" size={24} />Edit existing</button>
+        </div>
+        <div class="workspace-summary">
+          <span id="start-root"></span>
+          <button id="change-root" class="link">Change folder</button>
+        </div>
+        <button id="start-reconnect" class="button" hidden>Reconnect folder</button>
+      </main>
+      <aside id="explorer" hidden>
+        <section>
+          <button id="back-start" class="button"><Icon name="arrow" size={16} />Back to Studio</button>
+          <h2>Posts</h2>
+          <p id="folder-hint" aria-live="polite">Loading posts…</p>
+          <button class="button" id="reconnect" hidden>Reconnect folder</button>
+          <div id="tree"></div>
+        </section>
+        <section>
+          <h2>Outline</h2>
+          <div id="headings"></div>
+        </section>
+      </aside>
+      <main id="panes" data-mode="split">
+        <div id="source"></div>
+        <div id="divider" role="separator" tabindex="0" aria-label="Source width" aria-orientation="vertical" aria-valuenow="50" aria-valuemin="20" aria-valuemax="80"></div>
+        <iframe id="preview" sandbox="allow-same-origin" title="Live article preview"></iframe>
+      </main>
+      <aside id="reference" hidden aria-label="LaTeX reference">
+        <div class="reference-tools">
+          <div class="row">
+            <h2>LaTeX reference</h2>
+            <button id="close-reference" aria-label="Close LaTeX reference"><Icon name="close" /></button>
+          </div>
+          <input type="search" id="latex-query" aria-label="Search LaTeX commands" placeholder="Try \frac, matrix or gradient" autocomplete="off" spellcheck="false" />
+          <div class="row">
+            <select id="latex-category" aria-label="Filter LaTeX category"><option value="">All categories</option></select>
+            <span id="latex-count" role="status"></span>
+          </div>
+        </div>
+        <div id="latex-results"></div>
+        <template id="latex-example">
+          <section>
+            <div class="formula"></div>
+            <code></code>
+            <p></p>
+            <div class="row">
+              <button class="copy">Copy</button>
+              <button class="link">Insert</button>
+            </div>
+          </section>
+        </template>
+        <a class="link" href="https://katex.org/docs/supported.html" target="_blank" rel="noopener noreferrer">Full KaTeX reference ↗</a>
+      </aside>
+      <aside id="assistant" hidden aria-label="Writing assistant">
+        <div class="reference-tools">
+          <div class="row">
+            <h2>Assistant</h2>
+            <button id="clear-chat">Clear chat</button>
+            <button data-ai-settings aria-label="Assistant settings" title="Assistant settings"><Icon name="settings" size={17} /></button>
+            <button id="close-assistant" aria-label="Close assistant"><Icon name="close" /></button>
+          </div>
+          <button class="link" id="ai-connection" data-ai-settings>Configure Azure Foundry</button>
+        </div>
+        <div id="ai-thread" tabindex="0" aria-label="Conversation">
+          <div id="ai-start">
+            <h3>What are you working on?</h3>
+            <p>Select a passage to attach it, or type <kbd>@</kbd> for notes and sections.</p>
+            <p>Use <kbd>Ctrl / Cmd + K</kbd> on a selection to review a suggested edit.</p>
+          </div>
+          <div id="ai-messages"></div>
+        </div>
+        <div id="ai-review" hidden>
+          <button id="reject-edit">Discard</button>
+          <button class="button" id="apply-edit">Apply edit</button>
+        </div>
+        <p id="ai-status" role="status"></p>
+        <form id="ai-composer">
+          <div id="ai-box">
+            <div role="listbox" id="ai-choices-context" aria-label="Attach a note or section" hidden></div>
+            <div id="ai-attachments" aria-label="Attached context"></div>
+            <textarea id="ai-prompt" rows="3" aria-label="Message assistant" aria-autocomplete="list"
+              aria-controls="ai-choices-context" aria-expanded="false" maxlength="8000" required></textarea>
+            <div class="row">
+              <button id="ai-mention" type="button" aria-label="Attach context" title="Attach a note or section">@</button>
+              <div id="ai-mode" role="group" aria-label="Assistant mode">
+                <button type="button" value="ask" aria-pressed="true">Ask</button>
+                <button type="button" value="edit" aria-pressed="false">Edit</button>
+              </div>
+              <button id="ai-stop" type="button" hidden>Stop</button>
+              <button id="ai-send" aria-label="Send" title="Send (Enter)">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+              </button>
+            </div>
+          </div>
+          <div id="ai-reasoning" class="row">
+            <label title="Higher reasoning effort can take longer and use more billable tokens.">Effort
+              <select id="ai-effort" aria-label="Reasoning effort">
+                <option value="">Default</option>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+                <option value="xhigh">Extra high</option>
+                <option value="max">Max</option>
+              </select>
+            </label>
+            <label title="Request a public reasoning summary from Azure when available.">Summary
+              <select id="ai-summary" aria-label="Reasoning summary">
+                <option value="">Off</option>
+                <option value="auto">Auto</option>
+                <option value="detailed">Detailed</option>
+              </select>
+            </label>
+          </div>
+          <small id="ai-disclosure"></small>
+        </form>
+      </aside>
+    </div>
+    <footer>
+      <span id="file-status" role="status"></span>
+      <span id="preview-status" role="status"></span>
+      <span id="stats"></span>
+    </footer>
+    <dialog id="settings-dialog" aria-labelledby="settings-title">
+      <div class="settings-panel">
+        <div class="row">
+          <h2 id="settings-title">Studio settings</h2>
+          <button type="button" data-cancel aria-label="Close settings"><Icon name="close" /></button>
+        </div>
+        <section>
+          <h3>Posts root</h3>
+          <p id="root-name"></p>
+          <p id="root-description" class="muted"></p>
+        </section>
+        <div class="row" id="directory-actions">
+          <button class="button" id="folder">Choose posts folder</button>
+          <button class="button" id="project">Connect project</button>
+        </div>
+        <small id="root-help">Choose a folder for local notes or connect the repository root to use its _posts and save editable diagrams. This browser remembers your choice. Publishing is unchanged.</small>
+        <p id="settings-status" role="status"></p>
+        <button class="link" id="reset-root">Forget folder and use repository _posts</button>
+        <button class="button" data-ai-settings>Configure Azure assistant <Icon name="arrow" size={16} /></button>
+      </div>
+    </dialog>
+    <dialog id="ai-dialog" aria-labelledby="ai-title">
+      <form autocomplete="off">
+        <div class="row">
+          <h2 id="ai-title">Azure Foundry</h2>
+          <button type="button" data-cancel aria-label="Close assistant settings"><Icon name="close" /></button>
+        </div>
+        <fieldset>
+          <label>Resource or project endpoint
+            <input id="ai-resource" placeholder="Resource name or paste your Responses URL" required spellcheck="false" />
+          </label>
+          <label>Project<input id="ai-project" required spellcheck="false" /></label>
+          <small>The project lists deployments. Chat and edits use the resource's direct Responses endpoint.</small>
+          <label>API key<input id="ai-key" type="password" autocomplete="new-password" spellcheck="false" /></label>
+          <small>Stored in plain text in the gitignored .studio/.env.local on this computer. Studio never reads the saved key back into this form.</small>
+          <div class="lookup">
+            <div class="row ai-model-label"><label for="ai-model">Model deployment</label><button type="button" id="ai-refresh" class="link">Fetch deployments</button></div>
+            <div>
+              <input id="ai-model" role="combobox" autocomplete="off" aria-autocomplete="list"
+                aria-controls="ai-choices" aria-expanded="false" spellcheck="false" required placeholder="Search or enter a deployment name" />
+              <button type="button" tabindex="-1" aria-label="Show deployments"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+            </div>
+            <div role="listbox" id="ai-choices" aria-label="Deployments" hidden></div>
+          </div>
+          <p id="ai-settings-status" role="status"></p>
+          <div class="row">
+            <button type="button" class="link" id="ai-forget">Forget connection</button>
+            <button class="button" id="ai-save">Save connection</button>
+          </div>
+        </fieldset>
+      </form>
+    </dialog>
+    <dialog id="new-dialog" aria-labelledby="new-title">
+      <form>
+        <h2 id="new-title">Start a new note</h2>
+        <label>Title<input id="note-title" required autofocus placeholder="A guide to linear algebra" /></label>
+        <label>Description<textarea id="note-description" required rows="2" placeholder="What will readers learn?"></textarea></label>
+        <div class="field-pair">
+          <label>Date<input type="date" id="note-date" required /></label>
+          <label>Format<select id="note-format"><option value="md">Markdown</option><option value="mdx">MDX</option></select></label>
+        </div>
+        <label>Folder (optional)<input id="note-folder" list="post-folders" placeholder="Math/Linear Algebra" /></label>
+        <datalist id="post-folders"></datalist>
+        <label>URL slug<input id="note-slug" required pattern="[\w\-]+" placeholder="linear-algebra" title="Letters, digits, hyphens and underscores" /></label>
+        <div class="field-pair">
+          <label>Parent note<select id="note-parent"></select></label>
+          <label>Chapter order<input id="note-order" type="number" min="1" placeholder="Alphabetical" disabled /></label>
+        </div>
+        <div class="field-pair">
+          <label>Categories (optional)<input id="note-categories" placeholder="Math, Course notes" /></label>
+          <label>Tags (optional)<input id="note-tags" placeholder="vectors, matrices" /></label>
+        </div>
+        <small id="note-destination"></small>
+        <p role="alert"></p>
+        <div class="row"><button type="button" data-cancel>Cancel</button><button class="button" id="create-note">Create note</button></div>
+      </form>
+    </dialog>
+    <dialog id="wiki-dialog" aria-labelledby="wiki-title">
+      <form>
+        <h2 id="wiki-title">Link to a note</h2>
+        {['note', 'section'].map(kind => (
+          <div class="lookup">
+            <label for={`target-${kind}`}>{kind === 'note' ? 'Note' : 'Section (optional)'}</label>
+            <div>
+              <input type="search" id={`target-${kind}`} role="combobox" autocomplete="off"
+                aria-autocomplete="list" aria-controls={`${kind}-choices`} aria-expanded="false"
+                placeholder={kind === 'note' ? 'Search by title or slug' : 'Whole note · search headings'}
+                required={kind === 'note'} autofocus={kind === 'note'} disabled={kind === 'section'} />
+              <button type="button" tabindex="-1" aria-label={`Show ${kind} choices`} disabled={kind === 'section'}>
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              </button>
+            </div>
+            <div role="listbox" id={`${kind}-choices`} aria-label={kind === 'note' ? 'Notes' : 'Sections'} hidden></div>
+          </div>
+        ))}
+        <label>Display text (optional)<input id="link-text" /></label>
+        <small id="link-hint" role="status">Leave the section blank to link to the whole note.</small>
+        <p role="alert"></p>
+        <div class="row"><button type="button" data-cancel>Cancel</button><button class="button">Insert link</button></div>
+      </form>
+    </dialog>
+    <dialog id="save-dialog" aria-labelledby="save-title">
+      <form>
+        <h2 id="save-title">Save in _posts</h2>
+        <label>Relative path<input id="filename" placeholder="Math/Linear Algebra/2026-12-15-bases.md" required autofocus /></label>
+        <small>Missing folders will be created. Use a unique filename with no spaces.</small>
+        <p role="alert"></p>
+        <div class="row"><button type="button" data-cancel>Cancel</button><button class="button">Save note</button></div>
+      </form>
+    </dialog>
+    <dialog id="table-dialog" aria-labelledby="table-title">
+      <form>
+        <h2 id="table-title">Insert a table</h2>
+        <div class="row">
+          <label>Columns<input type="number" min="1" max="15" value="3" id="cols" required /></label>
+          <label>Body rows<input type="number" min="1" max="100" value="2" id="rows" required /></label>
+        </div>
+        <label>Column headings, comma separated<input id="labels" placeholder="Variable, Definition, Units" /></label>
+        <label>Alignment<select id="alignment"><option value=":---">Left</option><option value=":---:">Center</option><option value="---:">Right</option></select></label>
+        <p role="alert"></p>
+        <div class="row"><button type="button" data-cancel>Cancel</button><button class="button">Insert table</button></div>
+      </form>
+    </dialog>
+    <dialog id="image-dialog" aria-labelledby="image-title">
+      <form>
+        <h2 id="image-title">Insert an image</h2>
+        <label>Image path<input id="image-path" placeholder="/assets/posts/gpu/diagram.png" required autofocus /></label>
+        <label>Alt text<input id="alt" required /></label>
+        <label>Caption (optional)<input id="caption" /></label>
+        <p role="alert"></p>
+        <div class="row"><button type="button" data-cancel>Cancel</button><button class="button">Insert image</button></div>
+      </form>
+    </dialog>
+    <dialog id="drawing" aria-label="Excalidraw studio">
+      <div class="drawing-tools">
+        <button id="load-drawing">Open scene</button>
+        <input id="scene-file" type="file" accept=".excalidraw,.json" hidden />
+        <input id="diagram-name" aria-label="Diagram path without extension" placeholder="gpu/scheduler" value="diagram" />
+        <button id="fit-drawing">Fit drawing</button>
+        <button id="connect-drawing" class="link">Connect project</button>
+        <button id="save-drawing">Save scene</button>
+        <button id="export" class="button">Export PNG &amp; insert</button>
+        <button data-cancel aria-label="Close drawing"><Icon name="close" /></button>
+      </div>
+      <p id="drawing-status" role="status"></p>
+      <div id="canvas"></div>
+    </dialog>
+    <script src="./editor.js"></script>
+  </body>
+</html>

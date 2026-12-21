@@ -1,0 +1,69 @@
+---
+import Site from '../layouts/Site.astro';
+const pdf = '/assets/info/cv_rishabh.pdf';
+---
+<Site title="Résumé">
+  <section class="wrap resume">
+    <header>
+      <h1>Résumé</h1>
+      <div class="row">
+        <button id="zoom-out" class="button" aria-label="Zoom out" disabled>−</button>
+        <output id="scale">100%</output>
+        <button id="zoom-in" class="button" aria-label="Zoom in" disabled>+</button>
+        <a class="button" download href={pdf}>Download PDF ↓</a>
+      </div>
+    </header>
+    <p role="status" id="pdf-status">Loading résumé…</p>
+    <div class="paper" data-pdf={pdf} aria-label="Résumé pages" tabindex="0"></div>
+    <noscript><a href={pdf}>Open PDF</a></noscript>
+  </section>
+</Site>
+<script>
+  import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist';
+  import worker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+  GlobalWorkerOptions.workerSrc = worker;
+  const paper = document.querySelector('.paper');
+  const status = document.querySelector('#pdf-status');
+  const plus = document.querySelector('#zoom-in');
+  const minus = document.querySelector('#zoom-out');
+  let zoom = 100;
+  function fit() {
+    paper.style.setProperty('--zoom', `${zoom}%`);
+    document.querySelector('#scale').value = `${zoom}%`;
+    plus.disabled = zoom >= 250;
+    minus.disabled = zoom <= 75;
+  }
+  async function render() {
+    const pdf = await getDocument({ url: paper.dataset.pdf }).promise;
+    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+      const page = await pdf.getPage(pageNumber);
+      const viewport = page.getViewport({ scale: 3 });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.ceil(viewport.width);
+      canvas.height = Math.ceil(viewport.height);
+      canvas.setAttribute('role', 'img');
+      canvas.setAttribute('aria-label', `Résumé page ${pageNumber} of ${pdf.numPages}`);
+      await page.render({ canvas, viewport }).promise;
+      paper.append(canvas);
+    }
+    status.hidden = true;
+    fit();
+  }
+  plus.onclick = () => { zoom += 25; fit(); };
+  minus.onclick = () => { zoom -= 25; fit(); };
+  render().catch(error => {
+    status.textContent = 'The preview could not load. Download the PDF to view it.';
+    console.error(error);
+  });
+</script>
+<style>
+  .resume { max-width: 960px; }
+  header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding-block: 2rem 1.3rem; }
+  h1 { font-size: 2.6rem; margin: 0; }
+  .row { gap: .5rem; }
+  output { width: 5ch; text-align: center; font: .8rem var(--mono); }
+  .button { padding: .5rem .75rem; }
+  button:disabled { opacity: .45; cursor: default; }
+  .paper { overflow: auto; border: 1px solid var(--line); border-radius: 6px; max-height: calc(100svh - var(--header) - 115px); }
+  .paper :global(canvas) { width: var(--zoom, 100%); display: block; margin: 0 auto; background: white; }
+</style>

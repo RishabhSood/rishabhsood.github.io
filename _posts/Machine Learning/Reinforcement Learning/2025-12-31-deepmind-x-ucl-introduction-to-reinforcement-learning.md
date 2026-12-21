@@ -1,5 +1,6 @@
 ---
 title: DeepMind x UCL | Introduction To Reinforcement Learning (2015)
+chapterDepth: 2
 date: 2025-12-31 10:05 +0530
 categories: [Machine Learning, Reinforcement Learning]
 tags: [machine_learning, reinforcement_learning, lecture_notes]     # TAG names should always be lowercase
@@ -8,6 +9,26 @@ toc: true
 mermaid: true
 description: Lecture Notes from David Silver's RL Series on youtube
 ---
+
+```import-definitions
+from: glossary
+terms:
+  - batch
+  - bellman
+  - ground-truth
+  - matrix
+  - mdp
+  - ml
+  - nn
+  - policy
+  - probability-distribution
+  - rl
+  - scalar
+  - td
+  - variance
+  - vector
+```
+
 [Watch the Lectures Here](https://youtube.com/playlist?list=PLqYmG7hTraZDM-OYHWgPebj2MfCFzFObQ&si=fYkY_BOH0eJR7qye)
 ## Lecture 1: Introduction to Reinforcement Learning
 [Official Lecture Slides](https://davidstarsilver.wordpress.com/wp-content/uploads/2025/04/intro_rl.pdf)
@@ -40,7 +61,7 @@ description: Lecture Notes from David Silver's RL Series on youtube
 - Control a power station
 - Make a humanoid robot walk
 - Play many different Atari games better than humans
-  {% include embed/youtube.html id='TmPfTpjtdgg' %}
+  <iframe class="embed-video" loading="lazy" src="https://www.youtube-nocookie.com/embed/TmPfTpjtdgg" title="Reinforcement learning lecture" allowfullscreen></iframe>
 
 ### The Reinforcement Learning Problem
 #### Rewards
@@ -451,11 +472,13 @@ The below figure shows equivalence of the value at a given state to the immediat
 ![Bellman Equation For Student MRP](assets/posts/david_silver_rl/lec2_mrp_bellman_equation_example.png){: w="350"}
 
 ##### <u>Matrix Representation</u>
-$$\left[\begin{matrix}v(1)\\\vdots\\v(n)\end{matrix}\right] = \left[\begin{matrix}\mathcal{R}_1\\\vdots\\\mathcal{R}_n\end{matrix}\right] + \gamma \begin{bmatrix}
+$$
+\left[\begin{matrix}v(1)\\\vdots\\v(n)\end{matrix}\right] = \left[\begin{matrix}\mathcal{R}_1\\\vdots\\\mathcal{R}_n\end{matrix}\right] + \gamma \begin{bmatrix}
 \mathcal{P}_{11} & \dots & \mathcal{P}_{1n} \\
 \vdots & \ddots & \vdots \\
 \mathcal{P}_{n1} & \dots & \mathcal{P}_{nn}
-\end{bmatrix} \left[\begin{matrix}v(1)\\\vdots\\v(n)\end{matrix}\right]$$
+\end{bmatrix} \left[\begin{matrix}v(1)\\\vdots\\v(n)\end{matrix}\right]
+$$
 
 #### Solving the Bellman Equation
 As can be seen, the bellman equation is linear and can be solved directly:
@@ -485,8 +508,8 @@ A Markov decision process (MDP) is a Markov reward process with decisions. It is
 >- $\textcolor{pink}{\mathbfcal{A}}$ is a (finite) set of Actions
 >- $\mathcal{P}$ is a state transition probability matrix,
 >
->   $$\mathcal{P}_{ss'}^\textcolor{pink}{a} = \mathbb{P}[S_{t+1} = s' \mid S_t = s, \textcolor{pink}{A_t = a}]$$ (Notice that the transition probability from one state to another may depend on the selected action too now)
-> - $\mathbfcal{R}$ is a reward function, $$\mathcal{R_s^\textcolor{pink}{a}} = \mathbb{E}[\mathcal{R}_{t+1} \mid S_t = s,\textcolor{pink}{A_t = a}]$$ (Notice that the reward may depend on the selected action too now)
+>   $$\mathcal{P}_{ss'}^{\textcolor{pink}{a}} = \mathbb{P}[S_{t+1} = s' \mid S_t = s, \textcolor{pink}{A_t = a}]$$ (Notice that the transition probability from one state to another may depend on the selected action too now)
+> - $\mathbfcal{R}$ is a reward function, $$\mathcal{R_s^{\textcolor{pink}{a}}} = \mathbb{E}[\mathcal{R}_{t+1} \mid S_t = s,\textcolor{pink}{A_t = a}]$$ (Notice that the reward may depend on the selected action too now)
 > - $\boldsymbol\gamma$ is a discount factor, $γ \in [0, 1]$
 {: .prompt-info }
 
@@ -1363,21 +1386,25 @@ Also, recall that:
 ##### <u> Incremental Mean </u>
 Till now we've been calculating the **mean** explicitly, i.e. we effectively calculate it post gathering returns and count for all tracked visits for each state. However, this can be done on the fly too, we can keep an online track of the metric as and when we gather values. The incremental calculation can be done as shown below:
 
-$$\begin{aligned}
+$$
+\begin{aligned}
 \mu_k &= \frac{1}{k}\sum_{j=1}^k x_j \\
       &= \frac{1}{k}\left(x_k + \sum_{j=1}^{k-1}x_j\right) \\
       &= \frac{1}{k}\left(x_k + (k-1)\mu_{k-1}\right) \\
       &= \mu_{k-1} + \frac{1}{k}\left(x_k -\mu_{k-1}\right)
-\end{aligned}$$
+\end{aligned}
+$$
 
 ##### <u> Incremental Monte-Carlo Updates </u>
 - Instead of tracking incremental return & counter and then calculating the mean once all episodes are covered, we can now instead update the value function incrementally:
     - For each state $S_t$ with return $G_t$:
 
-        $$\begin{aligned}
+        $$
+        \begin{aligned}
         N(S_t) \leftarrow N(S_t) + 1 \\
         V(S_t) \leftarrow V(S_t) + \frac{1}{N(S_t)}\left(G_t - V(S_t)\right)
-        \end{aligned}$$
+        \end{aligned}
+        $$
     
         *Another perspective of looking at the above result is that we are updating the mean estimate (or $V(S_t)$) a small amount ($\frac{1}{k} * \text{difference}$) towards the observed value of return from that particular time step for the given state*
 
@@ -1499,18 +1526,21 @@ The plot above depicts the RMS error (difference between the true value function
 - MC and TD converge: $V(s) → v_{\pi}(s)$ as experience $\rightarrow \infty$
 - But what about batch solution for finite experience?
     
-    $$\begin{aligned}
+    $$
+    \begin{aligned}
         s_1^1, a_1^1, r_2^1 \cdots s_{T_1}^1 \\
         \vdots \\
         s_1^K, a_1^K, r_2^K \cdots s_{T_K}^K
-    \end{aligned}$$
+    \end{aligned}
+    $$
 
     - e.g. Repeatedly sample episode $k \in [1,K]$
     - Apply MC or TD(0) to episode k
 
 To illustrate the same, we take a very simple example, consider the following episodes for a two state MDP:
 
-$$\begin{aligned}
+$$
+\begin{aligned}
     &A \ 0 \ B \ 0 \\
     &B \ 1 \\
     &B \ 1 \\
@@ -1519,7 +1549,8 @@ $$\begin{aligned}
     &B \ 1 \\
     &B \ 1 \\
     &B \ 0
-\end{aligned}$$
+\end{aligned}
+$$
 
 **Calculating Values ($V(A)$ and $V(B)$)**
 
@@ -1552,10 +1583,12 @@ TD updates based on the *Markov structure* (bootstrapping).
 - **TD(0)** converges to solution of max likelihood Markov Model
     - Solution to the MDP $\langle \mathcal{S, A, \hat{P}, \hat{R}}, \gamma \rangle$ that best fits the data:
 
-    $$\begin{aligned}
+    $$
+    \begin{aligned}
         \mathcal{P_{s,s'}^a} = \frac{1}{N(s, a)} \sum_{k=1}^K\sum_{t=1}^{T_k} \mathbf{1}(s_t^k, a_t^k, s_{t+1}^k = s, a, s') \\
         \mathcal{R_{s}^a} = \frac{1}{N(s, a)} \sum_{k=1}^K\sum_{t=1}^{T_k} \mathbf{r_{t+1}^k}(s_t^k, a_t^k = s, a)
-    \end{aligned}$$
+    \end{aligned}
+    $$
 
     - **The Model TD builds:**
 
@@ -1608,12 +1641,14 @@ Instead of setting the target to immediate reward + discounted estimated value o
 
 - N-step returns for $n = 1, 2, \infty$ can be written as:
 
-    $$\begin{aligned}
+    $$
+    \begin{aligned}
         & n = 1 \quad \text{(TD)} \quad G_t^{(1)} = R_{t+1} + \gamma V(S_{t+1}) \\
         & n = 2 \quad \text{(TD)} \quad G_t^{(2)} = R_{t+1} + \gamma R_{t+2} + \gamma^2 V(S_{t+1}) \\
         & \vdots \\
         & n = \infty \quad \text{(MC)} \quad G_t^{(\infty)} = R_{t+1} + \gamma R_{t+2} + \cdots + \gamma^{T-1} R_{T}
-    \end{aligned}$$
+    \end{aligned}
+    $$
 
 - Or Generically, we can define N-Step return as follows:
 
@@ -1827,3 +1862,685 @@ Backward view $\text{TD}(\lambda)$ is an efficient, online-implementable algorit
 ## Lecture 10: Case Study: RL in Classic Games
 > Notes coming out soon...
 {: .prompt-info}
+
+```definition
+term: Expected value
+aliases:
+  - expected values
+meaning: The probability-weighted average of a random quantity, when that average exists.
+global: true
+```
+
+```definition
+term: Random variable
+aliases:
+  - random variables
+meaning: A numerical quantity whose value depends on the outcome of a random experiment.
+global: true
+```
+
+```definition
+term: IID
+full: Independent and identically distributed
+aliases:
+  - i.i.d.
+meaning: Each observation has the same distribution, and observing one gives no information about the others.
+global: true
+```
+
+```definition
+term: Supervised learning
+meaning: Fitting a mapping from inputs to known target outputs using labeled examples.
+global: true
+```
+
+```definition
+term: Training data
+aliases:
+  - training set
+meaning: Examples used to fit the parameters of a model.
+global: true
+```
+
+```definition
+term: Learning rate
+aliases:
+  - step size
+  - step-size
+meaning: The step-size parameter controlling how strongly an update changes a learned estimate or weight.
+global: true
+```
+
+```definition
+term: MSE
+full: Mean squared error
+aliases:
+  - mean square error
+meaning: The average squared difference between predictions and target values.
+global: true
+```
+
+```definition
+term: Discounting
+meaning: Valuing future rewards less by applying an additional factor at each successive step.
+global: true
+```
+
+```definition
+term: Bellman optimality
+meaning: The recursive condition that optimal values use the best achievable action and optimal continuation values.
+```
+
+```definition
+term: Model-free prediction
+meaning: Estimating returns from sampled experience under a fixed policy without an explicit transition model.
+```
+
+```definition
+term: Model-free control
+meaning: Learning a policy from sampled returns or transitions without an explicit environment model.
+```
+
+```definition
+term: Stochasticity
+meaning: Randomness in outcomes, transitions or decisions even when the current situation is fixed.
+global: true
+```
+
+```definition
+term: Agent
+aliases:
+  - agents
+meaning: The decision maker that chooses actions and receives observations and rewards.
+global: true
+```
+
+```definition
+term: Environment
+aliases:
+  - environments
+meaning: The part of a sequential decision problem outside the agent that responds to actions.
+global: true
+```
+
+```definition
+term: Reward
+aliases:
+  - rewards
+meaning: A scalar feedback signal received after a transition. It is not the total future return.
+global: true
+```
+
+```definition
+term: Reward function
+aliases:
+  - reward functions
+meaning: A rule specifying the expected immediate reward for a state, action or transition.
+global: true
+```
+
+```definition
+term: State
+aliases:
+  - states
+meaning: Information used to describe the current situation for predicting outcomes and choosing actions.
+global: true
+```
+
+```definition
+term: State space
+aliases:
+  - state spaces
+meaning: The set of possible states of a decision process.
+global: true
+```
+
+```definition
+term: Action
+aliases: [actions]
+meaning: A choice an agent makes at a time step that can influence its reward and the next state.
+global: true
+```
+
+```definition
+term: Action space
+aliases:
+  - action spaces
+meaning: The set of actions available to an agent.
+global: true
+```
+
+```definition
+term: Observation
+aliases:
+  - observations
+meaning: Information the environment reveals to the agent, possibly only a partial view of its state.
+global: true
+```
+
+```definition
+term: Trajectory
+aliases:
+  - trajectories
+meaning: A sequence of states, actions and rewards generated by interaction with an environment.
+global: true
+```
+
+```definition
+term: Episode
+aliases:
+  - episodes
+meaning: A segment of experience from an initial state to termination.
+global: true
+```
+
+```definition
+term: Terminal state
+aliases:
+  - terminal states
+meaning: A state at which an episode ends, with no further rewards in that episode.
+global: true
+```
+
+```definition
+term: Continuing task
+aliases:
+  - continuing tasks
+meaning: A task with no natural final time step.
+global: true
+```
+
+```definition
+term: Horizon
+aliases:
+  - horizons
+meaning: The number of future decision steps over which an objective is evaluated.
+global: true
+```
+
+```definition
+term: Discount factor
+aliases:
+  - discount rate
+meaning: A multiplier applied once per time step to weight later rewards relative to immediate ones.
+global: true
+```
+
+```definition
+term: Discounted return
+aliases:
+  - discounted rewards
+  - discounted sum
+meaning: The sum of future rewards weighted by successive powers of the discount factor.
+global: true
+```
+
+```definition
+term: Average reward
+meaning: The long-run reward per step, rather than the discounted sum of future rewards.
+global: true
+```
+
+```definition
+term: Credit assignment
+aliases:
+  - temporal credit assignment
+  - credit assignment problem
+meaning: Determining which earlier actions deserve credit or blame for a later outcome.
+global: true
+```
+
+```definition
+term: Exploration
+meaning: Trying actions to learn more about their consequences, possibly sacrificing immediate reward.
+global: true
+```
+
+```definition
+term: Exploitation
+meaning: Choosing actions favored by the current estimates rather than gathering new information.
+global: true
+```
+
+```definition
+term: Prediction
+aliases:
+  - policy evaluation
+meaning: Estimating the expected return under a specified policy.
+global: true
+```
+
+```definition
+term: Control
+meaning: Finding or improving a policy to obtain greater expected return.
+global: true
+```
+
+```definition
+term: Planning
+meaning: Using a model to reason about future consequences before choosing how to act.
+global: true
+```
+
+```definition
+term: Model-based
+aliases:
+  - model based
+meaning: Using a known or learned model of transitions and rewards for prediction or control.
+global: true
+```
+
+```definition
+term: Model-free
+aliases:
+  - model free
+meaning: Learning values or policies directly from experience without requiring an explicit environment model.
+global: true
+```
+
+```definition
+term: Markov property
+aliases:
+  - Markov state
+meaning: Given the current state and action, earlier history adds no information about the next state and reward.
+global: true
+```
+
+```definition
+term: Markov chain
+aliases:
+  - Markov process
+  - Markov processes
+  - Markov chains
+  - MP
+meaning: A stochastic process whose next-state distribution depends only on its current state.
+global: true
+```
+
+```definition
+term: Transition probability
+aliases:
+  - transition probabilities
+meaning: The probability of reaching a particular next state given the current state and, when applicable, action.
+global: true
+```
+
+```definition
+term: Transition matrix
+aliases:
+  - state transition matrix
+  - transition matrices
+meaning: A table of one-step transition probabilities. Each row of a row-stochastic matrix sums to one.
+```
+
+```definition
+term: MRP
+full: Markov reward process
+aliases:
+  - MRPs
+  - Markov reward processes
+meaning: A Markov chain with rewards and a return criterion; fixing a policy in an MDP induces one.
+```
+
+```definition
+term: POMDP
+full: Partially observable Markov decision process
+aliases:
+  - POMDPs
+  - partially observable MDPs
+  - partially observable MDP
+meaning: A decision process whose underlying state is hidden and must be inferred from actions and observations.
+global: true
+```
+
+```definition
+term: Belief state
+aliases:
+  - belief states
+meaning: A probability distribution over hidden states conditional on past actions and observations.
+global: true
+```
+
+```definition
+term: Deterministic
+meaning: With the inputs fixed, the rule always produces the same outcome.
+global: true
+```
+
+```definition
+term: Stochastic
+meaning: At least one outcome is sampled from a probability distribution, so repeating the same inputs can give different results.
+global: true
+```
+
+```definition
+term: Deterministic policy
+aliases:
+  - deterministic policies
+meaning: A rule that selects one specific action for each state.
+global: true
+```
+
+```definition
+term: Optimal policy
+aliases:
+  - optimal policies
+meaning: A policy attaining the largest achievable expected return from each state under the chosen criterion.
+global: true
+```
+
+```definition
+term: Greedy policy
+aliases:
+  - greedy policies
+meaning: A policy choosing an action with maximal estimated value, with a tie-breaking rule as needed.
+global: true
+```
+
+```definition
+term: Value function
+aliases:
+  - value functions
+meaning: The expected return under a policy, expressed as a function of the current state or state-action pair.
+global: true
+```
+
+```definition
+term: State-value function
+aliases:
+  - state value function
+  - state-value functions
+  - state values
+meaning: The expected return starting in a specified state and following a given policy.
+global: true
+```
+
+```definition
+term: Q-function
+aliases:
+  - action-value function
+  - action value function
+  - action-value functions
+  - Q-value
+  - Q-values
+  - Q function
+  - quality function
+meaning: The expected return after taking an action in a state and following a policy thereafter.
+global: true
+```
+
+```definition
+term: Bellman expectation equation
+aliases:
+  - Bellman expectation equations
+meaning: A recursion averaging the immediate reward and successor value over a fixed policy and the environment.
+```
+
+```definition
+term: Bellman optimality equation
+aliases:
+  - Bellman optimality equations
+meaning: A value recursion that selects the best available action instead of averaging over a fixed policy.
+```
+
+```definition
+term: Bellman operator
+aliases:
+  - Bellman backup operator
+  - Bellman operators
+meaning: The mapping that performs one Bellman update on a candidate value function.
+global: true
+```
+
+```definition
+term: Backup
+aliases:
+  - backups
+  - Bellman backup
+meaning: An update that transfers information about future rewards or successor estimates to an earlier state.
+global: true
+```
+
+```definition
+term: DP
+full: Dynamic programming
+meaning: Solving a decision problem by reusing solutions to overlapping subproblems, usually via Bellman updates.
+```
+
+```definition
+term: Policy iteration
+aliases:
+  - PI
+meaning: Alternating evaluation of the current policy with improvement based on the resulting values.
+global: true
+```
+
+```definition
+term: Value iteration
+aliases:
+  - VI
+meaning: Repeatedly applying an optimality backup to approach the optimal value function.
+global: true
+```
+
+```definition
+term: Principle of optimality
+meaning: After any initial decision, the remaining decisions of an optimal plan must themselves solve the remaining problem.
+```
+
+```definition
+term: Asynchronous dynamic programming
+aliases:
+  - asynchronous DP
+meaning: Updating selected states without requiring a full sweep using a frozen previous value function.
+```
+
+```definition
+term: Fitted value iteration
+meaning: Fitting a function approximator to successive batches of Bellman targets.
+```
+
+```definition
+term: Full-width backup
+aliases:
+  - full-width backups
+meaning: A backup that averages over all possible successors using the model.
+```
+
+```definition
+term: Sample backup
+aliases:
+  - sample backups
+meaning: A backup estimated from sampled transitions instead of an exact expectation.
+```
+
+```definition
+term: Contraction mapping
+aliases:
+  - contraction mappings
+  - contraction
+meaning: A mapping that shrinks every pairwise distance by at least a common factor strictly below one.
+global: true
+```
+
+```definition
+term: Fixed point
+aliases:
+  - fixed points
+  - fixed-point
+meaning: An input mapped to itself. A solution of a Bellman equation is a fixed point of its operator.
+global: true
+```
+
+```definition
+term: Contraction mapping theorem
+aliases:
+  - Banach fixed point theorem
+meaning: On a complete metric space a contraction has a unique fixed point, and repeated application converges to it.
+```
+
+```definition
+term: LQR
+full: Linear quadratic regulator
+meaning: An optimal control problem with linear dynamics and quadratic costs.
+```
+
+```definition
+term: HJB
+full: Hamilton-Jacobi-Bellman
+meaning: The continuous-time optimality equation for a control problem, expressed as a differential equation.
+```
+
+```definition
+term: MC
+full: Monte Carlo
+aliases:
+  - Monte-Carlo
+  - Monte Carlo learning
+  - Monte-Carlo learning
+meaning: Estimating expectations by sampling. In episodic prediction it uses observed returns rather than bootstrapped targets.
+global: true
+```
+
+```definition
+term: First-visit
+aliases:
+  - first visit
+meaning: A Monte Carlo update using only the return after the first visit to a state in each episode.
+```
+
+```definition
+term: Every-visit
+aliases:
+  - every visit
+meaning: A Monte Carlo update using the returns after all visits to a state in an episode.
+```
+
+```definition
+term: TD error
+aliases:
+  - temporal difference error
+  - TD errors
+  - temporal-difference error
+meaning: The difference between a bootstrapped target and the current value prediction.
+global: true
+```
+
+```definition
+term: TD(0)
+meaning: One-step temporal-difference learning, using the immediate reward and discounted next-state estimate.
+global: true
+```
+
+```definition
+term: N-step return
+aliases:
+  - n-step returns
+  - n-step TD
+meaning: A target combining the first n observed rewards with a discounted value estimate if the episode continues.
+```
+
+```definition
+term: Bootstrapping
+aliases:
+  - bootstrap
+  - bootstrapped
+meaning: Updating an estimate with a target that itself contains a current estimate.
+global: true
+```
+
+```definition
+term: Eligibility trace
+aliases:
+  - eligibility traces
+meaning: A decaying record of past visits or gradients that spreads an update back over earlier steps.
+global: true
+```
+
+```definition
+term: Forward view
+meaning: Defining the learning target for a step using rewards and estimates from future steps.
+global: true
+```
+
+```definition
+term: Backward view
+meaning: Using the current TD error and a trace of earlier visits to update those estimates online.
+```
+
+```definition
+term: Statistical bias
+aliases: [bias]
+meaning: The difference between the expected value of an estimator and the quantity it is meant to estimate.
+global: true
+```
+
+```definition
+term: Bias-variance trade-off
+aliases:
+  - bias/variance trade-off
+  - bias-variance tradeoff
+meaning: The tension between systematic estimation error and sensitivity to the particular samples observed.
+global: true
+```
+
+```definition
+term: RMS
+full: Root mean square
+meaning: The square root of the average of squared values, often used to summarize prediction errors.
+```
+
+```definition
+term: Q-learning
+aliases:
+  - Q learning
+meaning: Off-policy TD control that bootstraps using the maximum estimated action value at the next state.
+global: true
+```
+
+```definition
+term: Multi-armed bandit
+aliases:
+  - multi-armed bandits
+  - k-armed bandits
+  - bandit
+  - bandits
+meaning: A repeated choice among actions with unknown reward distributions and no state-transition planning.
+global: true
+```
+
+```definition
+term: FA
+full: Function approximation
+aliases:
+  - function approximator
+  - function approximators
+meaning: Representing a large or continuous value function or policy using a smaller set of parameters.
+global: true
+```
+
+```definition
+term: DQN
+full: Deep Q-network
+aliases:
+  - DQNs
+  - deep Q-networks
+meaning: A neural action-value approximator trained with Q-learning, a target network and experience replay.
+global: true
+```
+
+```definition
+term: Policy gradient
+aliases:
+  - policy gradients
+meaning: The derivative of expected return with respect to policy parameters, estimated from experience.
+global: true
+```
+
+```definition
+term: Actor-critic
+aliases:
+  - actor critic
+meaning: A method combining a policy that chooses actions with a value estimator that evaluates them.
+global: true
+```

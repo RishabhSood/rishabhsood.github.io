@@ -1,5 +1,6 @@
 ---
 title: CS6603 | AI Ethics & Society
+chapterDepth: 3
 date: 2026-05-21 21:05 +0530
 categories: [Georgia Tech]
 tags: [georgia_tech, artificial_intelligence, lecture_notes]     # TAG names should always be lowercase
@@ -8,6 +9,24 @@ toc: true
 mermaid: true
 description: CS6603 Lecture Notes
 ---
+
+```import-definitions
+from: glossary
+terms:
+  - api
+  - classification
+  - computer-vision
+  - dl
+  - dnn
+  - expected-value
+  - generalization
+  - matrix
+  - nlp
+  - nn
+  - random-variable
+  - training-data
+  - variance
+```
 
 ### A Brief Introduction!
 _Abuse of big data means your worst fears can come true. Are they being monitored by your employer? Check. Government intrusions into your daily life? Check. Being turned down by college admissions because you are predicted not to donate in 10-20 years? Check. Sounds a bit like the visions in the Minority Report. Alas, machine learning algorithms are already being deployed by industry, government, and even schools to make decisions that impact us in direct ways. These programs are typically promoted as fair and free of human biases, but humans who make mistakes are programming, calibrating, and evaluating their performance. Thus resides the problem. How do we design algorithms that effectively deal with large amounts of data to train them while ensuring their outcomes aren't misused? In this course, not only will we examine various AI/ML techniques that can be used to counterbalance the potential abuse and misuse of learning from big data, but we will focus on the effects of these technologies on individuals, organizations, and society, paying close attention to what our responsibilities are as computing professionals._
@@ -966,7 +985,7 @@ And what about those federal welfare numbers in the US? Over 100 million people 
 
 What this data actually shows and what was measured was the number of Americans residing in a household in which at least one person was seeing some form of government aid, which the chart calls some form of federal welfare. So think about what this really means. 
 
-And lastly, college costs seem to be going up, while wages aren't. Based on this graph, you'll spend more than twice what you'll make going to college: $95,000 versus $45,000 in 2010. Okay, so most will agree that college costs have increased (an exception being the OMSCS program). The data on this graph is probably correct, right? 
+And lastly, college costs seem to be going up, while wages aren't. Based on this graph, you'll spend more than twice what you'll make going to college: \$95,000 versus \$45,000 in 2010. Okay, so most will agree that college costs have increased (an exception being the OMSCS program). The data on this graph is probably correct, right?
 
 Not exactly. The chart doesn't take into account one key fact. The four-year degree cost is for four years of college. The earnings are for your first year out of college with a four-year degree. Come on, do you really believe that you only make 45,000 total in your entire lifetime? This graph also doesn't consider the hidden costs: what would your wages be if you don't go to college, i.e., wages for non-college graduates have diminished even more over the years. 
 
@@ -1136,7 +1155,7 @@ You must understand your data and its underlying trends to decide which average 
 
 #### How to Mislead with Averages
 
-A real estate agent could truthfully claim the average income in a specific neighborhood is $150,000, $35,000, or $10,000, depending entirely on their inner motivations and which mathematical measure they choose to present.
+A real estate agent could truthfully claim the average income in a specific neighborhood is \$150,000, \$35,000, or \$10,000, depending entirely on their inner motivations and which mathematical measure they choose to present.
 
 ##### The Neighborhood Breakdown
 
@@ -1152,7 +1171,7 @@ Imagine a neighborhood featuring a custom-built lake where a massive 50-acre roc
 
 Depending on the chosen metric, the exact same data produces three completely different financial narratives:
 
-*   **The Mean ($150,000):** Calculated by summing all incomes and dividing by the total number of households. The single $4M+ rock star salary drastically skews the arithmetic average upward, making the neighborhood appear much wealthier than it actually is.
+*   **The Mean (\$150,000):** Calculated by summing all incomes and dividing by the total number of households. The single \$4M+ rock star salary drastically skews the arithmetic average upward, making the neighborhood appear much wealthier than it actually is.
 *   **The Median ($35,000):** Calculated by ordering all the incomes sequentially from lowest to highest. The exact middle value in this sequence falls on the single guy making $35,000.
 *   **The Mode ($10,000):** Calculated by identifying the most frequently occurring income. Since the largest group (20 families) makes exactly $10,000, it is the mode.
 
@@ -1650,3 +1669,758 @@ When calculating the margin of error, the total size of the population being sur
     *   Margin of Error: $1 / \sqrt{500} \approx 0.045$, or $\pm$4.5%.
     *   Confidence Interval: 12% $\pm$ 4.5% (7.5% to 16.5%).
 *   *The Conclusion:* Because the company's baseline claim of 10% falls comfortably inside the 7.5% to 16.5% margin of error, finding 60 green M&Ms out of a sample of 500 is not statistically unusual.
+
+```definition
+term: AI
+full: Artificial intelligence
+meaning: The field of building systems that perform tasks such as reasoning, perception and planning.
+global: true
+```
+
+```definition
+term: ML
+full: Machine learning
+meaning: Methods that learn patterns from examples to make predictions or decisions.
+global: true
+```
+
+```definition
+term: GDPR
+full: General Data Protection Regulation
+meaning: A European Union regulation governing the processing of personal data and the rights of individuals.
+global: true
+```
+
+```definition
+term: PII
+full: Personally identifiable information
+meaning: Information that can identify a person on its own or when combined with other data.
+global: true
+```
+
+```definition
+term: Standard deviation
+aliases:
+  - standard deviations
+meaning: The square root of the variance, expressed in the original units.
+global: true
+```
+
+```definition
+term: AIES
+full: AI ethics and society
+meaning: The study of how AI systems affect individuals, institutions and communities.
+```
+
+```definition
+term: BLS
+full: Bureau of Labor Statistics
+meaning: A US agency collecting and publishing data on employment, wages and prices.
+```
+
+```definition
+term: Protected attribute
+aliases:
+  - protected attributes
+  - protected group
+  - protected groups
+meaning: A characteristic whose use in a decision is subject to legal or ethical constraints.
+```
+
+```definition
+term: Proxy variable
+aliases:
+  - proxy variables
+meaning: A measured attribute that indirectly represents another variable, such as a sensitive characteristic.
+```
+
+```definition
+term: Opt-in
+meaning: A consent model requiring an affirmative choice before participation.
+```
+
+```definition
+term: Opt-out
+meaning: A model in which participation is the default until someone declines.
+```
+
+```definition
+term: Quartile
+aliases:
+  - quartiles
+meaning: One of the cut points dividing ordered data into four portions of approximately equal size.
+```
+
+```definition
+term: Percentile
+aliases:
+  - percentiles
+meaning: A cut point below which a given percentage of observations falls.
+```
+
+```definition
+term: Skewness
+aliases:
+  - skewed
+meaning: The asymmetry of a distribution around its center.
+```
+
+```definition
+term: Sampling distribution
+meaning: The probability distribution of a statistic across repeated samples.
+```
+
+```definition
+term: Random sampling
+meaning: Selecting units by a chance mechanism rather than personal judgment.
+```
+
+```definition
+term: Non-response bias
+aliases:
+  - nonresponse bias
+meaning: Systematic distortion because respondents and nonrespondents differ on relevant characteristics.
+```
+
+```definition
+term: Sampling method
+aliases:
+  - sampling methods
+meaning: The rule used to select observations from a population.
+```
+
+```definition
+term: Big data
+meaning: Data whose scale, variety or rate of arrival makes conventional collection and analysis difficult.
+```
+
+```definition
+term: IQ
+full: Intelligence quotient
+meaning: A standardized test score comparing performance on selected cognitive tasks with a reference population.
+```
+
+```definition
+term: GPA
+full: Grade point average
+meaning: A summary of course grades expressed in points, often weighted by the credit hours of each course.
+```
+
+```definition
+term: GRA
+full: Graduate research assistant
+aliases: [GRAs]
+meaning: A graduate student who holds a research appointment, typically working under a faculty supervisor.
+```
+
+```definition
+term: APR
+full: Annual percentage rate
+aliases: [APRs, annual percentage rates]
+meaning: A yearly measure of the cost of borrowing that includes interest and applicable financing charges.
+```
+
+```definition
+term: ZIP code
+full: Zone Improvement Plan code
+aliases: [ZIP codes]
+meaning: A US postal routing code that can narrow down a person's location when combined with other attributes.
+```
+
+```definition
+term: IP address
+full: Internet Protocol address
+aliases: [IP addresses]
+meaning: A network address used to route packets. It may indicate an approximate location but does not uniquely identify a person.
+```
+
+```definition
+term: Transparency
+meaning: Making a system's purpose, data use, decision process and limitations understandable to the people it affects.
+```
+
+```definition
+term: Data analytics
+meaning: Examining data to answer questions, identify patterns or support decisions.
+```
+
+```definition
+term: Targeted advertising
+aliases:
+  - targeted messaging
+meaning: Choosing who receives an advertisement based on observed or inferred characteristics.
+```
+
+```definition
+term: Psychographic profiling
+meaning: Inferring traits, attitudes or interests from behavior to segment an audience.
+```
+
+```definition
+term: Data aggregation
+meaning: Combining records or summaries from multiple observations, potentially revealing patterns not visible in isolation.
+```
+
+```definition
+term: Facial recognition
+aliases:
+  - face recognition
+meaning: Comparing facial features to verify or infer an identity.
+```
+
+```definition
+term: Physiognomy
+meaning: The discredited practice of inferring character or behavior from physical appearance.
+```
+
+```definition
+term: Predictive policing
+meaning: Using historical records to estimate where crime may be recorded or who may be flagged, potentially reproducing enforcement patterns.
+```
+
+```definition
+term: Protected classes
+aliases:
+  - protected class
+  - protected characteristics
+meaning: Groups defined by characteristics protected against discrimination under a particular law.
+```
+
+```definition
+term: Discrimination
+meaning: Unequal treatment or disadvantage linked to group membership. Its legal definition depends on the setting.
+```
+
+```definition
+term: Disparate treatment
+meaning: Treating someone differently because of a protected characteristic.
+```
+
+```definition
+term: Civil law
+meaning: In this context, law governing noncriminal disputes and remedies.
+```
+
+```definition
+term: Criminal law
+meaning: Rules defining offenses prosecuted by the state and the penalties for those offenses.
+```
+
+```definition
+term: Public law
+meaning: Law governing public institutions and their relations with individuals.
+```
+
+```definition
+term: Private law
+meaning: Law governing relationships between private parties, such as contract obligations.
+```
+
+```definition
+term: Ethical dilemma
+meaning: A choice in which competing moral obligations cannot all be satisfied.
+```
+
+```definition
+term: Consequence-based ethics
+aliases:
+  - consequentialism
+meaning: Evaluating an action primarily by its expected outcomes.
+```
+
+```definition
+term: Rule-based ethics
+aliases:
+  - deontology
+meaning: Evaluating an action by its conformity to duties or principles.
+```
+
+```definition
+term: ACM
+full: Association for Computing Machinery
+meaning: A computing professional society that publishes a code of ethics and professional conduct.
+```
+
+```definition
+term: AAAI
+full: Association for the Advancement of Artificial Intelligence
+meaning: A scientific society supporting research and education in artificial intelligence.
+```
+
+```definition
+term: IEEE
+full: Institute of Electrical and Electronics Engineers
+meaning: A professional organization that develops technical standards and publishes engineering research.
+```
+
+```definition
+term: PAPA
+full: Privacy, accuracy, property and accessibility
+aliases:
+  - PAPA framework
+meaning: A framework for asking who controls information, who checks it, who owns it and who can use it.
+```
+
+```definition
+term: Information privacy
+aliases:
+  - data privacy
+meaning: Control over how information about a person is collected, used and shared.
+```
+
+```definition
+term: Intellectual property
+meaning: Legal rights in creations such as works of authorship, inventions and distinctive marks.
+```
+
+```definition
+term: GLBA
+full: Gramm-Leach-Bliley Act
+meaning: A US financial services law with privacy and safeguards requirements for customers' nonpublic personal information.
+```
+
+```definition
+term: ECPA
+full: Electronic Communications Privacy Act
+meaning: A US law governing interception of electronic communications and access to certain stored communications.
+```
+
+```definition
+term: HIPAA
+full: Health Insurance Portability and Accountability Act
+meaning: A US law whose privacy and security rules apply to specified health entities and their business associates, not every health app.
+```
+
+```definition
+term: CNIL
+full: Commission nationale de l'informatique et des libertés
+meaning: France's independent data protection authority.
+```
+
+```definition
+term: FDIC
+full: Federal Deposit Insurance Corporation
+meaning: The US agency that insures eligible deposits and supervises certain financial institutions.
+```
+
+```definition
+term: Machine unlearning
+meaning: Modifying a trained model to remove the influence of particular training examples.
+```
+
+```definition
+term: COMPAS
+full: Correctional Offender Management Profiling for Alternative Sanctions
+meaning: A risk assessment tool used in parts of the US criminal justice system, studied for group disparities in prediction errors.
+```
+
+```definition
+term: Bias
+aliases: [biases]
+meaning: A systematic distortion in how people or groups are represented, measured or treated, rather than a difference due to random variation.
+```
+
+```definition
+term: Algorithmic bias
+aliases:
+  - algorithmic biases
+meaning: Systematic differences in a system's behavior or errors that can disadvantage groups.
+```
+
+```definition
+term: Feedback loop
+aliases:
+  - feedback loops
+meaning: A cycle in which a prediction influences later observations and those observations influence future predictions.
+```
+
+```definition
+term: Collection bias
+aliases:
+  - data collection bias
+meaning: Systematic distortion introduced by how observations are acquired.
+```
+
+```definition
+term: Measurement bias
+aliases:
+  - measurement design errors
+meaning: A measurement process that systematically misrepresents the intended quantity.
+```
+
+```definition
+term: Black box
+aliases:
+  - black-box
+meaning: A system whose internal decision process is difficult for observers to examine.
+```
+
+```definition
+term: Intersectionality
+aliases:
+  - intersectional
+meaning: The interaction of overlapping social categories in shaping experiences of disadvantage.
+```
+
+```definition
+term: Algorithmic fairness
+meaning: Criteria for evaluating how automated decisions distribute benefits, errors or burdens.
+```
+
+```definition
+term: Group fairness
+meaning: Comparing outcomes or error rates across groups under a specified fairness criterion.
+```
+
+```definition
+term: Individual fairness
+meaning: The principle that individuals similar in relevant respects should receive similar treatment.
+```
+
+```definition
+term: Fairness through blindness
+aliases:
+  - fairness through unawareness
+meaning: Omitting sensitive attributes from a decision rule. Correlated inputs can still convey the same information.
+```
+
+```definition
+term: Statistical parity
+aliases:
+  - demographic parity
+meaning: Equality of positive decision rates across groups, regardless of the underlying labels.
+```
+
+```definition
+term: Risk difference
+aliases:
+  - rate difference
+meaning: The difference between the probabilities of an outcome in two groups.
+```
+
+```definition
+term: Risk ratio
+aliases:
+  - relative risk
+meaning: The probability of an outcome in one group divided by the corresponding probability in another.
+```
+
+```definition
+term: False positive
+aliases:
+  - false positives
+meaning: An incorrect positive prediction for a truly negative example.
+```
+
+```definition
+term: False negative
+aliases:
+  - false negatives
+meaning: An incorrect negative prediction for a truly positive example.
+```
+
+```definition
+term: Cross-sectional data
+meaning: Observations on multiple units at a particular time or within one period.
+```
+
+```definition
+term: Time-series data
+aliases:
+  - time series data
+meaning: Measurements ordered over time, often with dependencies between observations.
+```
+
+```definition
+term: Quantitative data
+aliases:
+  - numerical data
+meaning: Numerical measurements or counts for which arithmetic has a meaningful interpretation.
+```
+
+```definition
+term: Ordinal
+aliases:
+  - ordinal data
+meaning: A measurement scale with ranked categories but no requirement of equal spacing.
+```
+
+```definition
+term: Continuous data
+meaning: Measurements modeled as taking values anywhere in an interval.
+```
+
+```definition
+term: Descriptive statistics
+meaning: Methods for summarizing the observations at hand, such as averages and measures of spread.
+```
+
+```definition
+term: Inferential statistics
+aliases: [inferential analytics]
+meaning: Methods for reasoning about a population from samples while quantifying uncertainty.
+```
+
+```definition
+term: Population
+aliases:
+  - populations
+meaning: The full group of units about which a study aims to draw conclusions.
+```
+
+```definition
+term: Sample
+aliases:
+  - samples
+meaning: The subset of observations actually measured in a study.
+```
+
+```definition
+term: Sample size
+aliases:
+  - sample sizes
+meaning: The number of observations included in a sample.
+```
+
+```definition
+term: Experimental study
+meaning: A study in which researchers assign an intervention and measure its effect.
+```
+
+```definition
+term: Observational study
+aliases:
+  - correlational study
+  - correlation study
+meaning: A study that records naturally occurring exposures and outcomes without assigning an intervention.
+```
+
+```definition
+term: Quasi-experimental study
+meaning: A study estimating effects of an intervention without fully randomized assignment.
+```
+
+```definition
+term: Sampling error
+meaning: The variation between a sample estimate and its population quantity arising from observing only a subset.
+```
+
+```definition
+term: Median
+meaning: The middle of the ordered observations, conventionally averaging the two middle values for even sample sizes.
+```
+
+```definition
+term: Arithmetic mean
+aliases:
+  - sample mean
+  - population mean
+meaning: The sum of the observed values divided by their count.
+```
+
+```definition
+term: Mode
+meaning: The most frequently occurring value or category. Several can tie for first place.
+```
+
+```definition
+term: Frequency distribution
+aliases:
+  - frequency distributions
+meaning: A table or function describing how often each value or interval occurs.
+```
+
+```definition
+term: Cumulative frequency distribution
+meaning: Running totals of counts or proportions up to each ordered value.
+```
+
+```definition
+term: Interquartile range
+aliases:
+  - IQR
+meaning: The difference between the 75th and 25th percentiles, measuring the spread of the middle half.
+```
+
+```definition
+term: Outlier
+aliases:
+  - outliers
+meaning: An observation unusually far from the rest of the data given the context.
+```
+
+```definition
+term: Histogram
+aliases:
+  - histograms
+meaning: A display of numerical data grouped into intervals, using bar areas to represent frequencies.
+```
+
+```definition
+term: Pandas
+meaning: A Python library for labeled tabular and time-series data.
+```
+
+```definition
+term: Simpson's paradox
+aliases:
+  - Simpson’s paradox
+meaning: An association observed within several groups can reverse or disappear when the groups are pooled.
+```
+
+```definition
+term: Sampling bias
+aliases:
+  - biased sampling
+meaning: A systematic difference between the sampled group and the intended population caused by how units enter the sample.
+```
+
+```definition
+term: Area bias
+meaning: A sampling distortion caused by collecting observations in locations that underrepresent parts of the population.
+```
+
+```definition
+term: Selection bias
+meaning: A systematic distortion caused by which observations enter or remain in a study.
+```
+
+```definition
+term: Self-selection bias
+aliases:
+  - voluntary response bias
+meaning: A distortion arising when volunteers differ systematically from nonparticipants.
+```
+
+```definition
+term: Leading question bias
+meaning: A question's wording nudges respondents toward a particular answer.
+```
+
+```definition
+term: Social desirability bias
+meaning: Respondents tend to choose answers that appear socially acceptable rather than reporting accurately.
+```
+
+```definition
+term: Simple random sampling
+meaning: Choosing a fixed-size sample so every subset of that size has equal probability.
+```
+
+```definition
+term: Systematic random sampling
+aliases:
+  - systematic sampling
+meaning: Choosing a random starting position and then sampling at a regular interval.
+```
+
+```definition
+term: Stratified random sampling
+aliases:
+  - stratified sampling
+meaning: Dividing the population into strata and drawing a random sample within each.
+```
+
+```definition
+term: Cluster random sampling
+aliases:
+  - cluster sampling
+meaning: Randomly selecting groups and surveying all or a sample of units within selected groups.
+```
+
+```definition
+term: Non-probability sampling
+meaning: Sampling in which the selection probabilities are unknown or not determined by randomization.
+```
+
+```definition
+term: Correlation
+aliases:
+  - correlations
+meaning: A measure of association between variables, not evidence on its own of a causal effect.
+```
+
+```definition
+term: Causation
+aliases:
+  - causal relationship
+meaning: A relationship in which changing one variable would change the outcome under otherwise comparable conditions.
+```
+
+```definition
+term: Correlation coefficient
+aliases:
+  - linear correlation coefficient
+meaning: A numerical measure of association. Pearson's coefficient measures linear association on a scale from minus one to one.
+```
+
+```definition
+term: Confounding
+aliases:
+  - confounder
+  - confounding variable
+  - confounding variables
+meaning: A common cause of exposure and outcome distorts the observed association.
+```
+
+```definition
+term: Spurious correlation
+aliases:
+  - spurious correlations
+meaning: An apparent association that does not reflect the proposed causal link, for example due to chance or a shared trend.
+```
+
+```definition
+term: Normal distribution
+aliases:
+  - Gaussian distribution
+  - bell curve
+meaning: A symmetric bell-shaped probability distribution described by its mean and standard deviation.
+```
+
+```definition
+term: Empirical rule
+aliases:
+  - 68-95-99.7 rule
+meaning: For normally distributed observations, about 68%, 95% and 99.7% fall within one, two and three standard deviations of the mean.
+```
+
+```definition
+term: Sample proportion
+aliases:
+  - sample proportions
+meaning: The fraction of sampled units with the characteristic being measured.
+```
+
+```definition
+term: Population proportion
+aliases:
+  - population proportions
+meaning: The fraction of all population units with the characteristic of interest.
+```
+
+```definition
+term: Margin of error
+aliases:
+  - margins of error
+meaning: The half-width of a symmetric confidence interval at a specified confidence level, under the sampling assumptions.
+```
+
+```definition
+term: Confidence level
+aliases:
+  - confidence levels
+meaning: The long-run fraction of intervals constructed by a method that cover the true parameter under its assumptions.
+```
+
+```definition
+term: Confidence interval
+aliases:
+  - confidence intervals
+meaning: An interval produced by a procedure designed to cover an unknown parameter at a specified long-run rate.
+```
+
+```definition
+term: Statistical significance
+meaning: A result meeting a preselected threshold for incompatibility with a null model. It need not be practically important.
+```

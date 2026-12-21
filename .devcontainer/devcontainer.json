@@ -1,19 +1,14 @@
 {
-  "name": "Jekyll",
-  "image": "mcr.microsoft.com/devcontainers/jekyll:2-bullseye",
-  // Fix gem permissions before the image's built-in postCreateCommand runs Bundler.
-  "onCreateCommand": "sudo chown -R \"$(id -u):$(id -g)\" /usr/local/bundle && git config --global --add safe.directory \"${containerWorkspaceFolder}\"",
-  "postCreateCommand": "bash .devcontainer/post-create.sh",
-  "forwardPorts": [4000, 35729],
+  "name": "encode.rs",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-24-bookworm",
+  "onCreateCommand": "git config --global --add safe.directory \"${containerWorkspaceFolder}\"",
+  "postCreateCommand": "npm ci",
+  "containerEnv": { "REMOTE_CONTAINERS": "true" },
+  "forwardPorts": [4321],
   "portsAttributes": {
-    "4000": {
-      "label": "Jekyll",
+    "4321": {
+      "label": "Astro",
       "requireLocalPort": true
-    },
-    "35729": {
-      "label": "Jekyll LiveReload",
-      "requireLocalPort": true,
-      "onAutoForward": "silent"
     }
   },
   "customizations": {
@@ -22,13 +17,8 @@
         "terminal.integrated.defaultProfile.linux": "zsh"
       },
       "extensions": [
-        // Liquid tags auto-complete
-        "killalau.vscode-liquid-snippets",
-        // Liquid syntax highlighting and formatting
-        "Shopify.theme-check-vscode",
-        // Shell
-        "timonwong.shellcheck",
-        "mkhl.shfmt",
+        "astro-build.astro-vscode",
+        "unifiedjs.vscode-mdx",
         // Common formatter
         "EditorConfig.EditorConfig",
         "esbenp.prettier-vscode",

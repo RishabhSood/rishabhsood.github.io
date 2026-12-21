@@ -1,4 +1,4 @@
-# Bundler cache
+# Local files left by the previous Jekyll build
 .bundle
 vendor
 Gemfile.lock
@@ -11,9 +11,14 @@ _site
 # RubyGems
 *.gem
 
-# NPM dependencies
+# Astro
 node_modules
-package-lock.json
+.astro
+.studio/
+.env.local
+dist
+media
+__pycache__
 
 # IDE configurations
 .idea

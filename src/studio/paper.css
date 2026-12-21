@@ -1,0 +1,15 @@
+@import '@fontsource-variable/dm-sans';
+@import '@fontsource-variable/newsreader';
+@import 'katex/dist/katex.min.css';
+@import '../styles/site.css';
+@import '../styles/reader.css';
+
+:root { scroll-padding-top: 1.5rem; }
+body { display: block; min-height: 0; margin: auto; max-width: 820px; padding: 1rem clamp(1rem, 5vw, 3rem) 4rem; }
+.tikz [data-tikz] { display: grid; place-items: center; min-height: 7rem; padding: 1rem; font: .82rem/1.6 var(--mono); color: var(--muted); background: var(--wash); border-radius: 6px; }
+.tikz [data-tikz].diagram-error { color: var(--accent); }
+h1 { font-size: clamp(2.1rem, 6vw, 3.5rem); overflow-wrap: anywhere; }
+.prose img.editable-drawing { cursor: pointer; }
+.editable-drawing:hover { outline: 2px solid var(--accent); outline-offset: 4px; }
+.edit-drawing { display: flex; margin: .65rem auto 0; font-size: .84rem; padding: .3rem .75rem; border-radius: 5px; color: var(--accent); border: 1px solid var(--line); background: var(--surface); }
+.edit-drawing:hover { border-color: currentColor; }

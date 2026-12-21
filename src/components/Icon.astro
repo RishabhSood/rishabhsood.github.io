@@ -1,0 +1,23 @@
+---
+const { name, size = 19 } = Astro.props;
+const paths = {
+  settings: 'M4 6h4m4 0h8M4 12h10m4 0h2M4 18h2m4 0h10M12 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M10 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+  undo: 'M9 5 3 11l6 6M3 11h11a7 7 0 0 1 7 7',
+  redo: 'm15 5 6 6-6 6m6-6H10a7 7 0 0 0-7 7',
+  folder: 'M2 5h7l2 3h11v12H2z',
+  search: 'M20.5 20.5 16 16M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0',
+  sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
+  moon: 'M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z',
+  arrow: 'M5 12h14m-6-6 6 6-6 6',
+  pause: 'M8 5v14m8-14v14',
+  play: 'M6 4v16l13-8Z',
+  close: 'M5 5l14 14M5 19 19 5',
+  bookmark: 'M6 3h12v18l-6-4-6 4z',
+  chevron: 'm9 6 6 6-6 6',
+  outline: 'M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5',
+  menu: 'M3 7h18M3 12h18M3 17h18'
+};
+---
+<svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round">
+  <path d={paths[name]} />
+</svg>

@@ -1,0 +1,51 @@
+{
+  "name": "encode-rs",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "node --test",
+    "scene": "uv run --python 3.12 --script tools/render.py"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.3.10",
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/rss": "^4.0.12",
+    "@astrojs/sitemap": "^3.6.0",
+    "@fontsource-variable/dm-sans": "^5.2.0",
+    "@fontsource-variable/newsreader": "^5.2.0",
+    "astro": "^7.4.14",
+    "github-slugger": "^2.0.0",
+    "hast-util-to-string": "^3.0.1",
+    "katex": "^0.16.22",
+    "mdast-util-from-markdown": "^2.0.0",
+    "mermaid": "^11.12.0",
+    "node-tikzjax": "1.0.5",
+    "pdfjs-dist": "^6.5.438",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
+    "unist-util-visit": "^5.0.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@codemirror/commands": "^6.8.0",
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/language-data": "^6.5.2",
+    "@codemirror/search": "^6.5.0",
+    "@codemirror/state": "^6.5.0",
+    "@codemirror/view": "^6.36.0",
+    "@excalidraw/excalidraw": "0.18.1",
+    "@lezer/highlight": "^1.2.5",
+    "cheerio": "^1.1.2",
+    "codemirror": "^6.0.2",
+    "diff": "^9.0.0",
+    "eventsource-parser": "^4.1.3",
+    "idb-keyval": "^6.2.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  }
+}

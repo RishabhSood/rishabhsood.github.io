@@ -1,5 +1,6 @@
 ---
 title: CS7642 | Reinforcement Learning
+chapterDepth: 3
 date: 2026-04-30 17:34 +0530
 categories: [Georgia Tech]
 tags: [georgia_tech, machine_learning, reinforcement_learning, lecture_notes]     # TAG names should always be lowercase
@@ -7,7 +8,100 @@ math: true
 toc: true
 mermaid: true
 description: CS7642 Lecture Notes
+featured: How rewards become decisions, from Bellman equations to learning a policy.
 ---
+
+```import-definitions
+from: glossary
+terms:
+  - action
+  - action-space
+  - actor-critic
+  - agent
+  - ai
+  - average-reward
+  - backpropagation
+  - backup
+  - batch
+  - belief-state
+  - bellman-operator
+  - bias-variance-trade-off
+  - bootstrapping
+  - classification
+  - continuing-task
+  - contraction-mapping
+  - control
+  - cpu
+  - credit-assignment
+  - derivative
+  - deterministic
+  - deterministic-policy
+  - discount-factor
+  - discounted-return
+  - discounting
+  - dnn
+  - dqn
+  - eligibility-trace
+  - environment
+  - episode
+  - expected-value
+  - exploitation
+  - exploration
+  - fa
+  - fifo
+  - fixed-point
+  - forward-view
+  - gpu
+  - gradient
+  - greedy-policy
+  - ground-truth
+  - hidden-layer
+  - horizon
+  - iid
+  - learning-rate
+  - loss-function
+  - markov-chain
+  - markov-property
+  - matrix
+  - mc
+  - ml
+  - model-based
+  - model-free
+  - mse
+  - multi-armed-bandit
+  - nn
+  - observation
+  - optimal-policy
+  - planning
+  - policy-gradient
+  - policy-iteration
+  - pomdp
+  - prediction
+  - probability-distribution
+  - q-function
+  - q-learning
+  - regression
+  - reward
+  - reward-function
+  - scalar
+  - softmax
+  - state
+  - statistical-bias
+  - stochastic
+  - state-space
+  - state-value-function
+  - stochasticity
+  - supervised-learning
+  - td-0
+  - td-error
+  - terminal-state
+  - trajectory
+  - transition-probability
+  - value-function
+  - value-iteration
+  - variance
+  - vector
+```
 
 ## Part 1: Reinforcement Learning Foundations
 
@@ -338,6 +432,17 @@ This is a recursive equation: the value of every state depends on the values of 
 - $V(s) = \mathbb{E}[G_t \mid S_t = s]$: **value** — *expected* return over all possible trajectories from state $s$
 
 The agent maximizes *value* (not reward, not return): it accounts for both the long-term sum and the stochasticity of outcomes.
+
+```quiz
+type: single
+question: If the discount factor is zero, what contributes to the return?
+options:
+  - Only the immediate reward
+  - Only the last reward
+  - Every reward equally
+answer: Only the immediate reward
+explanation: The immediate reward has coefficient 1. Every later reward is multiplied by a positive power of zero.
+```
 
 > **Analogy:** Poking the university president earns you \\$ 1 immediately ($R = +1$), but the long-term utility is catastrophic ($V \ll 0$). Conversely, enrolling in a master's degree has negative immediate reward ($R = -\\$6600$), but high long-term utility ($V \gg 0$). Utility accounts for *all* delayed rewards, which is how it connects back to the credit assignment problem.
 {: .prompt-tip }
@@ -2795,3 +2900,641 @@ RL isn't just algorithms — it's a **way of thinking about problems**. Any situ
 - **Neuroscience:** Dopamine signals in the brain correlate with TD prediction errors — the brain may literally implement something like TD learning
 - **Behavioral science:** Understanding how animals and humans learn from rewards and punishments maps directly onto RL concepts
 - **The course in one sentence:** RL is about solving problems where you must balance exploration and exploitation, deal with delayed and sparse rewards, and scale to complex worlds — and this class covered the mathematical foundations and practical algorithms to do exactly that
+
+```definition
+term: RL
+full: Reinforcement learning
+meaning: Learning how to act by interacting with an environment to maximize expected return.
+global: true
+```
+
+```definition
+term: MDP
+full: Markov decision process
+aliases: [MDPs]
+meaning: A model of sequential decisions in which the current state and action determine the distribution of the next state and reward.
+global: true
+```
+
+```definition
+term: Policy
+meaning: In reinforcement learning, a rule or probability distribution for choosing an action given the state.
+global: true
+```
+
+```definition
+id: bellman
+term: Bellman equation
+aliases: [Bellman equations]
+meaning: A recursive relationship expressing a state’s value in terms of immediate rewards and the values of successor states.
+global: true
+```
+
+```definition
+term: TD
+full: Temporal difference
+meaning: A method that updates an estimate using a reward and a prediction of future value, without waiting for an episode to end.
+global: true
+```
+
+```definition
+term: SGD
+full: Stochastic gradient descent
+meaning: An optimization method that estimates the gradient from sampled examples instead of the entire dataset.
+global: true
+```
+
+```definition
+term: Bayes' rule
+aliases:
+  - Bayes’ rule
+  - Bayes' theorem
+  - Bayes’ theorem
+meaning: Updates a prior probability using the likelihood of the observation and its marginal probability.
+```
+
+```definition
+term: CNN
+full: Convolutional neural network
+aliases:
+  - CNNs
+  - convolutional neural networks
+meaning: A network that applies shared filters across local neighborhoods, often in images.
+```
+
+```definition
+term: Unsupervised learning
+meaning: Finding structure in examples without a supplied target label for each one.
+```
+
+```definition
+term: Generalization
+aliases:
+  - generalisation
+meaning: How well a learned rule performs on examples beyond its training data.
+global: true
+```
+
+```definition
+term: GD
+full: Gradient descent
+meaning: An iterative optimization method that moves parameters opposite the loss gradient.
+```
+
+```definition
+term: NLP
+full: Natural language processing
+meaning: Methods that analyze, understand or generate human language.
+global: true
+```
+
+```definition
+term: Computer vision
+meaning: Computational methods for interpreting images and video.
+global: true
+```
+
+```definition
+term: WLOG
+full: Without loss of generality
+meaning: A simplifying assumption justified by symmetry or an equivalent reformulation of the remaining cases.
+```
+
+```definition
+term: PPAD
+full: Polynomial parity arguments on directed graphs
+meaning: A complexity class of total search problems whose solutions are guaranteed by a directed path endpoint argument.
+```
+
+```definition
+term: PSPACE
+full: Polynomial space
+meaning: The class of decision problems solvable using memory polynomial in the input length.
+```
+
+```definition
+term: NEXP
+full: Nondeterministic exponential time
+meaning: The class of decision problems solvable in exponential time on a nondeterministic machine.
+```
+
+```definition
+term: State abstraction
+meaning: Grouping states that can be treated alike for a decision problem.
+```
+
+```definition
+term: Potential function
+aliases:
+  - potential functions
+meaning: A scalar score on states whose discounted changes can supply shaping rewards.
+```
+
+```definition
+term: Deep Q-learning
+meaning: Approximating action values with a neural network trained using Q-learning targets.
+```
+
+```definition
+term: Stationarity
+meaning: The assumption that the relevant probability laws do not change over time.
+```
+
+```definition
+term: Prisoner's dilemma
+aliases:
+  - prisoner’s dilemma
+meaning: A game in which individually attractive choices leave both players worse off than mutual cooperation.
+```
+
+```definition
+term: Game of chicken
+meaning: A game in which each player would prefer the other to yield but both suffer if neither yields.
+```
+
+```definition
+term: State-action pair
+aliases:
+  - state-action pairs
+meaning: A particular choice of action in a particular state, often the input to a Q-function.
+```
+
+```definition
+term: Episodic task
+aliases:
+  - episodic tasks
+meaning: An interaction naturally divided into episodes that end and restart.
+```
+
+```definition
+term: Entropy
+meaning: The expected negative log probability of an outcome. For a discrete policy it measures uncertainty about which action the agent will take.
+```
+
+```definition
+term: Stochastic policy
+aliases:
+  - stochastic policies
+meaning: A rule assigning a probability distribution over actions in each state.
+```
+
+```definition
+term: Epsilon-greedy
+aliases:
+  - epsilon greedy
+  - ε-greedy
+meaning: A strategy that chooses a random action with a small probability and a greedy action otherwise.
+```
+
+```definition
+term: Advantage function
+meaning: An action's value minus the value of following the policy from that state.
+```
+
+```definition
+term: Continuation function
+meaning: The expected discounted future value after the immediate reward has been accounted for.
+```
+
+```definition
+term: Policy improvement
+meaning: Constructing a policy greedy or more nearly greedy with respect to current value estimates.
+```
+
+```definition
+term: TD(1)
+meaning: The endpoint of the TD trace family that corresponds to full returns in the episodic forward view.
+```
+
+```definition
+term: On-policy
+aliases:
+  - on policy
+meaning: Learning about the same policy that is generating the experience.
+```
+
+```definition
+term: Off-policy
+aliases:
+  - off policy
+meaning: Learning about a target policy from experience generated by a different behavior policy.
+```
+
+```definition
+term: SARSA
+full: State, action, reward, next state, next action
+meaning: An on-policy TD control algorithm that bootstraps using the next action actually selected.
+```
+
+```definition
+term: GLIE
+full: Greedy in the limit with infinite exploration
+meaning: A condition requiring continued coverage of state-action pairs while the behavior policy approaches greediness.
+```
+
+```definition
+term: Robbins-Monro conditions
+meaning: Step sizes with infinite sum but finite sum of squares, balancing continued learning against accumulated noise.
+```
+
+```definition
+term: Regret
+meaning: The expected cumulative reward sacrificed relative to a specified benchmark, often the best fixed arm.
+```
+
+```definition
+term: Hoeffding bound
+aliases:
+  - Hoeffding's inequality
+meaning: An exponential upper bound on deviations of an average of independent bounded observations from its expectation.
+```
+
+```definition
+term: PAC
+full: Probably approximately correct
+meaning: A guarantee of reaching a specified accuracy with high probability given enough samples.
+```
+
+```definition
+term: Rmax
+aliases:
+  - R-max
+meaning: A model-based exploration algorithm that treats insufficiently sampled state-action pairs optimistically.
+```
+
+```definition
+term: Simulation lemma
+meaning: A bound relating errors in an approximate environment model to errors in the values computed with it.
+```
+
+```definition
+term: Deep RL
+aliases:
+  - deep reinforcement learning
+meaning: Reinforcement learning using deep neural networks to represent values, policies or a model.
+```
+
+```definition
+term: DDQN
+full: Double DQN
+aliases:
+  - double deep Q-network
+meaning: An algorithm that uses one network to select a next action and another to evaluate it, reducing maximization bias.
+```
+
+```definition
+term: Experience replay
+aliases:
+  - replay buffer
+  - experience replay buffer
+meaning: Storing transitions and reusing sampled batches to break temporal correlations and improve data efficiency.
+```
+
+```definition
+term: Target network
+aliases:
+  - target networks
+meaning: A slowly updated copy of a network used to construct more stable training targets.
+```
+
+```definition
+term: Deadly triad
+meaning: The combination of bootstrapping, off-policy learning and function approximation that can cause divergence.
+```
+
+```definition
+term: Rainbow
+meaning: A DQN variant combining several extensions including prioritized replay and distributional value learning.
+```
+
+```definition
+term: LSPI
+full: Least squares policy iteration
+meaning: Alternates least-squares evaluation of a linear action-value function with greedy policy improvement.
+```
+
+```definition
+term: GTD2
+full: Gradient temporal difference 2
+meaning: A two-timescale gradient method for minimizing a projected Bellman error with linear approximation.
+```
+
+```definition
+term: REINFORCE
+meaning: A Monte Carlo policy-gradient method weighting log-probability gradients by sampled returns.
+```
+
+```definition
+term: A2C
+full: Advantage actor-critic
+meaning: A synchronous actor-critic method that updates the policy using estimated advantages.
+```
+
+```definition
+term: A3C
+full: Asynchronous advantage actor-critic
+meaning: Parallel workers collect experience and asynchronously update a shared policy and value function.
+```
+
+```definition
+term: GAE
+full: Generalized advantage estimation
+meaning: A weighted combination of future TD errors used to estimate advantages with adjustable bias and variance.
+```
+
+```definition
+term: DDPG
+full: Deep deterministic policy gradient
+meaning: An off-policy actor-critic method for continuous actions with a deterministic actor and a learned Q-function.
+```
+
+```definition
+term: TD3
+full: Twin delayed deep deterministic policy gradient
+meaning: An extension of DDPG using two critics, delayed policy updates and smoothed targets.
+```
+
+```definition
+term: SAC
+full: Soft actor-critic
+meaning: An off-policy algorithm that rewards both high returns and policy entropy.
+```
+
+```definition
+term: PPO
+full: Proximal policy optimization
+meaning: A policy-gradient method that discourages large policy changes, commonly through a clipped objective.
+```
+
+```definition
+term: PPG
+full: Phasic policy gradient
+meaning: Training that separates policy optimization and auxiliary value learning into alternating phases.
+```
+
+```definition
+term: RLHF
+full: Reinforcement learning from human feedback
+meaning: Improving a policy using reward signals inferred from human judgments or preferences.
+```
+
+```definition
+term: CMA-ES
+full: Covariance matrix adaptation evolution strategy
+meaning: A derivative-free optimizer that adapts a Gaussian search distribution using successful samples.
+```
+
+```definition
+term: PWLC
+full: Piecewise linear and convex
+meaning: A function expressible as the maximum of linear functions, as in finite-horizon POMDP value estimates.
+```
+
+```definition
+term: HMM
+full: Hidden Markov model
+aliases:
+  - HMMs
+  - hidden Markov models
+meaning: A latent Markov chain whose states generate observable emissions.
+```
+
+```definition
+term: EM
+full: Expectation maximization
+meaning: Iterative likelihood fitting that alternates inference about hidden variables with parameter updates.
+```
+
+```definition
+term: PSR
+full: Predictive state representation
+aliases:
+  - PSRs
+  - predictive state representations
+meaning: A description of state using probabilities of future observable tests conditioned on past interaction.
+```
+
+```definition
+term: LP
+full: Linear programming
+aliases:
+  - linear program
+meaning: Optimizing a linear objective subject to linear constraints.
+```
+
+```definition
+term: MARL
+full: Multi-agent reinforcement learning
+aliases:
+  - multi-agent RL
+meaning: Learning policies in an environment where multiple decision makers influence one another's outcomes.
+```
+
+```definition
+term: Game theory
+meaning: The study of strategic choices when each participant's outcome depends on the choices of others.
+```
+
+```definition
+term: Payoff
+aliases:
+  - payoffs
+meaning: The numerical outcome assigned to a player for a given joint choice.
+```
+
+```definition
+term: Zero-sum
+meaning: A game in which the players' payoffs sum to zero for every outcome.
+```
+
+```definition
+term: Minimax
+meaning: Choosing a strategy that safeguards against the worst response of an opposing player.
+```
+
+```definition
+term: Mixed strategy
+aliases:
+  - mixed strategies
+meaning: A probability distribution over a player's pure strategies.
+```
+
+```definition
+term: Pure strategy
+aliases:
+  - pure strategies
+meaning: A strategy that assigns a definite action at each decision point.
+```
+
+```definition
+term: Best response
+aliases:
+  - best responses
+meaning: A strategy maximizing a player's payoff given the other players' strategies.
+```
+
+```definition
+term: NE
+full: Nash equilibrium
+aliases:
+  - Nash equilibria
+meaning: A strategy profile in which no player can improve their expected payoff by changing strategy alone.
+```
+
+```definition
+term: IPD
+full: Iterated prisoner's dilemma
+aliases:
+  - iterated prisoner’s dilemma
+meaning: A repeated social dilemma where future interactions can sustain cooperation.
+```
+
+```definition
+term: Tit-for-tat
+aliases:
+  - TfT
+meaning: A repeated-game strategy that cooperates initially and then copies the other player's last action.
+```
+
+```definition
+term: Folk theorem
+meaning: A family of results showing when repeated interaction can sustain many feasible, individually rational payoffs.
+```
+
+```definition
+term: Subgame perfection
+aliases:
+  - subgame-perfect
+  - subgame perfect
+meaning: Requiring a strategy profile to be a Nash equilibrium after every history that begins a subgame.
+```
+
+```definition
+term: Stochastic game
+aliases:
+  - stochastic games
+  - Markov games
+meaning: A multi-agent decision process in which joint actions determine rewards and state transitions.
+```
+
+```definition
+term: Minimax-Q
+meaning: A Q-learning extension that computes state values by solving zero-sum matrix games.
+```
+
+```definition
+term: Nash-Q
+meaning: A multi-agent Q-learning method using equilibrium payoffs of successor states as learning targets.
+```
+
+```definition
+term: CE
+full: Correlated equilibrium
+aliases:
+  - correlated equilibria
+meaning: A distribution of recommended actions such that no player gains by deviating given their own recommendation.
+```
+
+```definition
+term: Coco values
+aliases:
+  - coco value
+meaning: Cooperative-competitive payoffs combining a share of the best joint payoff with a competitive advantage term.
+```
+
+```definition
+term: Mechanism design
+meaning: Designing the rules and incentives of a game to induce desired outcomes from strategic participants.
+```
+
+```definition
+term: DEC-POMDP
+full: Decentralized partially observable Markov decision process
+aliases:
+  - DEC-POMDPs
+meaning: A cooperative decision model in which agents make choices from individual observation histories.
+```
+
+```definition
+term: POSG
+full: Partially observable stochastic game
+meaning: A stochastic game with private observations and potentially different rewards for each player.
+```
+
+```definition
+term: IRL
+full: Inverse reinforcement learning
+meaning: Inferring a reward function that could explain observed behavior.
+```
+
+```definition
+term: MLIRL
+full: Maximum likelihood IRL
+meaning: Fitting reward parameters to maximize the likelihood of observed demonstrations.
+```
+
+```definition
+term: Policy shaping
+meaning: Using feedback or advice to bias action choices directly rather than changing the environment reward.
+```
+
+```definition
+term: TTD-MDP
+full: Targeted trajectory distribution MDP
+aliases:
+  - TTD-MDPs
+meaning: A decision process whose objective is to match a desired distribution over possible trajectories.
+```
+
+```definition
+term: KL
+full: Kullback-Leibler divergence
+aliases:
+  - KL divergence
+meaning: An asymmetric measure of how much one probability distribution differs from a reference distribution.
+```
+
+```definition
+term: Reward shaping
+meaning: Changing or augmenting the reward signal to make learning easier.
+```
+
+```definition
+term: Potential-based shaping
+aliases:
+  - potential-based reward shaping
+meaning: Adding the discounted potential of the next state minus the current potential to preserve optimal policies under standard conditions.
+```
+
+```definition
+term: Temporal abstraction
+meaning: Treating a multi-step behavior as a single decision at a higher level.
+```
+
+```definition
+term: Option
+aliases:
+  - options
+meaning: A temporally extended action specified by an initiation set, an internal policy and a termination rule.
+```
+
+```definition
+term: SMDP
+full: Semi-Markov decision process
+aliases:
+  - SMDPs
+  - semi-Markov decision processes
+meaning: A decision process allowing actions to take variable amounts of time.
+```
+
+```definition
+term: MCTS
+full: Monte Carlo tree search
+meaning: A search algorithm that allocates simulations to promising branches and backs up their outcomes.
+```
+
+```definition
+term: BURLAP
+full: Brown-UMBC Reinforcement Learning and Planning
+meaning: A Java library for modeling sequential decision problems and experimenting with learning and planning algorithms.
+```

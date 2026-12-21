@@ -1,0 +1,29 @@
+---
+import { folderLink } from '../lib/library.mjs';
+import Icon from './Icon.astro';
+const { entries, path = '' } = Astro.props;
+const prefix = path ? `${path}/` : '';
+const folders = [...new Set(entries.map(n => n.folder.slice(prefix.length).split('/')[0]).filter(Boolean))].sort();
+---
+<ul>
+  {!path && <li><a href={folderLink('')} data-folder-link="">All notes <small>{entries.length}</small></a></li>}
+  {folders.map(name => {
+    const folder = prefix + name;
+    const children = entries.filter(n => n.folder === folder || n.folder.startsWith(`${folder}/`));
+    return (
+      <li>
+        <a href={folderLink(folder)} data-folder-link={folder}>
+          <Icon name="folder" size={16} />{name}<small>{children.length}</small>
+        </a>
+        {children.some(n => n.folder !== folder) && <Astro.self entries={children} path={folder} />}
+      </li>
+    );
+  })}
+</ul>
+<style>
+  ul { padding: 0; list-style: none; margin: 0; font-size: .9rem; }
+  li :global(ul) { border-left: 1px solid var(--line); margin-left: 1rem; padding-left: .5rem; }
+  a { display: flex; align-items: center; gap: .55rem; border-radius: .4rem; padding: .55rem; overflow-wrap: anywhere; }
+  a[aria-current] { background: var(--wash); color: var(--accent); }
+  small { margin-left: auto; font: .76rem var(--mono); }
+</style>
